@@ -1,0 +1,40 @@
+arm,cluster,label,reason
+linsize,0,OLG,weak OLG DEGs (CERCAM MAG ABCA2 CLDN11 ~0.7); his OLG cells 83%; same population as his c0
+linsize,1,OLG,TF MAG ABCA2 MOG CLDN11 TUBB4A
+linsize,2,unresolved,390 reads; only KRT7; his unresolved 45% (OLG_like 23%); as his c5
+linsize,3,Microglia,"CIITA FCGBP HLA-DRA C1QC CD74; his TAM 87% (antigen-presenting myeloid); as his c2 (TAM -> Microglia, his refresh 2026-11-27 21:34)"
+linsize,4,Astrocytes,AQP4 SPARCL1 AGT CLU ATP1B2 GJA1
+linsize,5,OPC,TNR PTPRZ1 COL20A1 BCAN PDGFRA
+linsize,6,Vascular,FN1 IFITM1 VWF RGS5 IGFBP7 DCN
+linsize,7,T,IL32 TRAC CCL5 CD3E LCK CD8A
+linsize,8,Glial-mixed,CLU AQP4 VIM SPARCL1 AGT on OLG background; his Glial-mixed 68%
+comseg,0,OLG,TF ABCA2 MAG CLDN11 MOG PLP1
+comseg,1,OLG,weak OLG DEGs (CERCAM ABCA2 MAG ~0.8); his OLG cells 87%; same population as his c0
+comseg,2,unresolved,309 reads; scattered KRT7 CSF3 NRG1 GATA3 IL27RA; his unresolved 39%
+comseg,3,Microglia,"CIITA FCGBP C1QC CD74 HLA-DRA; his TAM 83%; as his c2 (TAM -> Microglia, his refresh 2026-11-27 21:34)"
+comseg,4,Astrocytes,AQP4 SPARCL1 CLU AGT ATP1B2 GJA1
+comseg,5,OPC,TNR PTPRZ1 COL20A1 VCAN BCAN PDGFRA
+comseg,6,Glial-mixed,weak CLU VIM SPARCL1 AQP4 MT3 + TF MAG CNP ABCA2; weak SPP1 GPX1 without CD74/C1Q; his TAM_Glial-mixed 33% Glial-mixed 26% OLG 29%
+comseg,7,Vascular,FN1 IFITM1 VWF TGM2 RGS5 EGFL7
+comseg,8,T,IL32 TRAC CCL5 CD3E CD8A LCK
+cpm_tn_e4,0,OLG,weak OLG DEGs (CERCAM ABCA2 CLDN11 MAG); his OLG cells 83%; same population as his c0
+cpm_tn_e4,1,OLG,TF MOG CLDN11 MAG CARNS1 TUBB4A
+cpm_tn_e4,2,OLG_like,123 reads no DEG; OLG profile (OLG group 94%); his OLG 45% + OLG_like 18%
+cpm_tn_e4,3,unresolved,254 reads no DEG; no clear lineage; his unresolved 39%; as his c5
+cpm_tn_e4,4,Microglia,"CIITA FCGBP C1QC HLA-DRA CD74; his TAM 87%; as his c2 (TAM -> Microglia, his refresh 2026-11-27 21:34)"
+cpm_tn_e4,5,Astrocytes,AQP4 SPARCL1 CLU AGT GJA1
+cpm_tn_e4,6,OPC,TNR PTPRZ1 BCAN COL20A1 PDGFRA
+cpm_tn_e4,7,Vascular,FN1 IFITM1 VWF TGM2 RGS5 DCN
+cpm_tn_e4,8,Glial-mixed,CLU SPARCL1 VIM AQP4 AGT on OLG background; his Glial-mixed 59%
+cpm_tn_e4,9,T,IL32 TRAC CCL5 CD3D CD3E CD8A
+cpm_v2_e4,0,OLG,TF MAG MOG CLDN11 TUBB4A
+cpm_v2_e4,1,OLG,weak OLG DEGs (CERCAM ABCA2 MAG CLDN11); his OLG cells 90%; same population as his c0
+cpm_v2_e4,2,OLG_like,173 reads no DEG; OLG profile (OLG group 96%); his OLG 39% + OLG_like 27%
+cpm_v2_e4,3,Microglia,"CIITA FCGBP C1QC HLA-DRA CD74; his TAM 87%; as his c2 (TAM -> Microglia, his refresh 2026-11-27 21:34)"
+cpm_v2_e4,4,Astrocytes,AQP4 SPARCL1 CLU AGT GJA1
+cpm_v2_e4,5,unresolved,402 reads; scattered IL16 GATA3 NRG1 KRT7; his unresolved 75%
+cpm_v2_e4,6,OPC,TNR PTPRZ1 COL20A1 BCAN PDGFRA
+cpm_v2_e4,7,Vascular,FN1 IFITM1 VWF TGM2 RGS5
+cpm_v2_e4,8,MG_OLG-mixed,"CD74 C1QB C1QC HLA-DRA SPP1 + TF CNP ABCA2; his TAM_Glial-mixed 66%; as his c7 (TAM_Glial-mixed -> TAM_OLG-mixed, his refresh 21:34); renamed as his (TAM_OLG-mixed -> MG_OLG-mixed, his update 2026-11-27 22:29)"
+cpm_v2_e4,9,T,IL32 TRAC CCL5 CD3E CD3D LCK
+cpm_v2_e4,10,Glial-mixed,CLU SPARCL1 VIM AQP4 AGT on OLG background; his Glial-mixed 66%

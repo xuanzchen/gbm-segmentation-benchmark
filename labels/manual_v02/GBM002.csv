@@ -1,0 +1,87 @@
+arm,cluster,label,reason
+linsize,0,ECM_like,MEOX2 SPRY4 COL12A1 TNC CCN2; his c0 ECM_like 90%
+linsize,1,ECM_like,253 reads no DEG; same low-complexity population as his c1 (ECM_like 78%)
+linsize,2,ECM_like,SERPINE1 VEGFA ERRFI1 LEF1 PKM hypoxia/glycolysis; his c2 ECM_like 84%
+linsize,3,ECM_like,GDF15 RGS2 ABCA1 BMP2 stress program; his c3 ECM_like 84%
+linsize,4,TAM_ECM-mixed,FCGBP C1QC STAB1 HLA-DRA on ECM background; his c4 TAM_ECM-mixed 52%
+linsize,5,Vascular,RGS5 MMP9 C7 NOTCH3 mural-like; his c5 Vascular 78%
+linsize,6,Malig.cand,GDF15 VEGFA NDRG1 ADM SLC2A3 hypoxia; Malig.cand 72%
+linsize,7,ECM_like,BMP5 IL11RA OGN CHST2 VCAN; his c9 ECM_like 92%
+linsize,8,Malig.cand,ANLN UBE2C PLK1 MKI67 mitotic cycling; Malig.cand 79%
+linsize,9,Malig.cand,RRM2 CENPU TK1 ATAD2 S-phase cycling; Malig.cand 73%
+linsize,10,TAM,STAB1 CIITA C1QC CD163 HLA-DRA strong; TAM 91%
+linsize,11,Vascular,RGS5 MMP9 MCAM CARMN TAGLN mural; Vascular 96%
+linsize,12,TAM,HLA-DRA CD74 C1QC LGMN APOE with hypoxia (as his c11); TAM 74%
+linsize,13,Malig.cand,ELOVL5 PLAUR SERPINE1 MMP1 ATF3 stress; Malig.cand 80%
+linsize,14,T,TRAC CCL5 IL32 CD8A CORO1A; T 77%
+linsize,15,unresolved,scattered PHACTR1 PPCS IL27RA GATA3 CD19; his c17 unresolved 64%
+linsize,16,Vascular,VWF PLVAP EGFL7 PECAM1 KDR endothelial; Vascular 99%
+linsize,17,ECM_like,MKI67 CENPF cycling on GDF15 ID2 ABCA1 stress background; his ECM_like cells 89%
+comseg,0,ECM_like,SPRY4 MEOX2 CCN2 TSHZ2 SLC1A3; his c0 ECM_like 85%
+comseg,1,ECM_like,TUBA1A S100A6 COL12A1 COL11A1 TNC; ECM_like 83%
+comseg,2,ECM_like,SERPINE1 VEGFA PKM SQSTM1 hypoxia/glycolysis; his c2 ECM_like 71%
+comseg,3,ECM_like,177 reads no DEG; same low-complexity population as his c1 (ECM_like 67%)
+comseg,4,ECM_like,CA4 CDK18 PTGS2 MAPK4 (low reads); ECM_like 81%
+comseg,5,Vascular,RGS5 MMP9 C7 NOTCH3 mural-like; Vascular 80%
+comseg,6,TAM_ECM-mixed,CD74 HLA-DRA C1QC FCGBP STAB1; his TAM_ECM-mixed 38% + TAM 37%; same population as linsize c4 and his c4
+comseg,7,ECM_like,GDF15 ABCA1 RGS2 BMP2 stress; his c3 ECM_like 83%
+comseg,8,TAM,STAB1 CIITA C1QC FCGBP HLA-DRA strong; TAM 84%
+comseg,9,Malig.cand,RRM2 CENPU TK1 MELK S-phase cycling; Malig.cand 65%
+comseg,10,ECM_like,BMP5 CHST2 OGN IL11RA VCAN; his c9 ECM_like 88%
+comseg,11,Malig.cand,GDF15 VEGFA NDRG1 ADM SLC2A3 hypoxia; Malig.cand 74%
+comseg,12,Malig.cand,ANLN TROAP UBE2C PLK1 MKI67 mitotic; Malig.cand 74%
+comseg,13,Vascular,MCAM RGS5 MMP9 CARMN TAGLN mural; Vascular 98%
+comseg,14,Malig.cand,ELOVL5 PLAUR PPP1R15A MMP1 ATF3 stress; Malig.cand 69%
+comseg,15,T,TRAC IL32 CCL5 CD8A CORO1A; T 68%
+comseg,16,unresolved,scattered PHACTR1 PPCS IL27RA GATA3 CD19; his c17 unresolved 53%
+comseg,17,Vascular,RGS5 MMP9 MCAM CARMN mural with cycling (as his c12); Vascular 88%
+comseg,18,Vascular,VWF EGFL7 PLVAP PECAM1 CDH5 endothelial; Vascular 97%
+comseg,19,ECM_like,MKI67 CENPF cycling on GDF15 ABCA1 ID2 stress background; his ECM_like cells 89%
+comseg,20,TAM,FCGBP C1QC STAB1 CD74 with MKI67 cycling; TAM 60%
+cpm_tn_e4,0,ECM_like,SPRY4 SLC1A3 MEOX2 COL12A1 TNC; his c0 ECM_like 88%
+cpm_tn_e4,1,ECM_like,259 reads weak COL1A1 POSTN; low-complexity population as his c1 (ECM_like 79%)
+cpm_tn_e4,2,ECM_like,SERPINE1 VEGFA LEF1 ERRFI1 PKM hypoxia/glycolysis; his c2 ECM_like 83%
+cpm_tn_e4,3,ECM_like,98 reads no DEG; his ECM_like cells 64% (+ Malig.cand 13%); low-complexity background as his c1
+cpm_tn_e4,4,ECM_like,GDF15 RGS2 ABCA1 BMP2 stress; his c3 ECM_like 85%
+cpm_tn_e4,5,ECM_like,200 reads weak GDF15 VEGFA NDRG1 SERPINE1; ECM_like 44% plurality; same population as cpm_v2_e4 c6
+cpm_tn_e4,6,TAM,STAB1 FCGBP HLA-DRA C1QC CD163 strong; TAM 85%
+cpm_tn_e4,7,Vascular,RGS5 MMP9 C7 NOTCH3 mural-like; Vascular 79%
+cpm_tn_e4,8,TAM_ECM-mixed,HLA-DRA CD74 C1QC FCGBP ~1.4 on AC/ECM background; his TAM_ECM-mixed 50% (as his c4)
+cpm_tn_e4,9,ECM_like,BMP5 CHST2 OGN IL11RA VCAN; his c9 ECM_like 90%
+cpm_tn_e4,10,Malig.cand,GDF15 VEGFA NDRG1 ADM SLC2A3 hypoxia; Malig.cand 72%
+cpm_tn_e4,11,Malig.cand,RRM2 TK1 CENPU EZH2 S-phase cycling; Malig.cand 74%
+cpm_tn_e4,12,TAM_ECM-mixed,184 reads CD74 FCGBP HLA-DRA C1QC STAB1; his TAM_ECM-mixed 35% + TAM 32%; low-read part of the c8 population
+cpm_tn_e4,13,Malig.cand,ANLN KPNA2 UBE2C PLK1 MKI67 mitotic; Malig.cand 74%
+cpm_tn_e4,14,Vascular,RGS5 MMP9 MCAM CARMN TAGLN mural; Vascular 96%
+cpm_tn_e4,15,Malig.cand,ELOVL5 PLAUR SERPINE1 MMP1 ATF3 stress; Malig.cand 70%
+cpm_tn_e4,16,Vascular,151 reads RGS5 MMP9 MCAM NOTCH3 mural profile; Vascular 72%
+cpm_tn_e4,17,T,TRAC IL32 CCL5 CD8A CORO1A; T 71%
+cpm_tn_e4,18,unresolved,scattered PHACTR1 PPCS PEX5L CD1E GATA3; his c17 unresolved 55%
+cpm_tn_e4,19,Vascular,VWF PLVAP EGFL7 PECAM1 KDR endothelial; Vascular 95%
+cpm_tn_e4,20,ECM_like,MKI67 CENPF cycling on GDF15 SLC3A2 ABCA1 stress background; his ECM_like cells 89%
+cpm_tn_e4,21,TAM,FCGBP STAB1 C1QC CD74 with MKI67 cycling; TAM 78%
+cpm_tn_e4,22,Malig.cand,2 cells no DEG; borrowed Malig.cand/ECM_like 50/50 tumour
+cpm_v2_e4,0,ECM_like,SPRY4 MEOX2 COL12A1 SLC1A3 TNC; his c0 ECM_like 87%
+cpm_v2_e4,1,ECM_like,SERPINE1 LEF1 VEGFA ERRFI1 PKM hypoxia/glycolysis; his c2 ECM_like 81%
+cpm_v2_e4,2,ECM_like,233 reads weak COL1A1 POSTN; low-complexity population as his c1 (ECM_like 77%)
+cpm_v2_e4,3,ECM_like,95 reads no DEG; his ECM_like cells 65% (+ Malig.cand 13%); low-complexity background as his c1
+cpm_v2_e4,4,ECM_like,GDF15 RGS2 ABCA1 BMP2 stress; his c3 ECM_like 83%
+cpm_v2_e4,5,TAM,HLA-DRA STAB1 FCGBP C1QC CIITA strong; TAM 84%
+cpm_v2_e4,6,ECM_like,231 reads weak VEGFA SERPINE1 GDF15 NDRG1; ECM_like 53%; same population as cpm_tn_e4 c5
+cpm_v2_e4,7,Vascular,RGS5 MMP9 C7 NOTCH3 mural-like; Vascular 77%
+cpm_v2_e4,8,TAM_ECM-mixed,CD74 HLA-DRA C1QC FCGBP ~1.4 on AC/ECM background; his TAM_ECM-mixed 44% + TAM 32% (as his c4)
+cpm_v2_e4,9,Malig.cand,GDF15 VEGFA NDRG1 ADM SLC2A3 hypoxia; Malig.cand 76%
+cpm_v2_e4,10,Malig.cand,RRM2 CENPU TK1 EZH2 S-phase cycling; Malig.cand 71%
+cpm_v2_e4,11,ECM_like,BMP5 CHST2 OGN IL11RA VCAN; his c9 ECM_like 90%
+cpm_v2_e4,12,TAM_ECM-mixed,176 reads FCGBP CD74 C1QC HLA-DRA STAB1; his TAM_ECM-mixed 35% + TAM 31%; low-read part of the c8 population
+cpm_v2_e4,13,Malig.cand,ANLN KPNA2 PLK1 UBE2C MKI67 mitotic; Malig.cand 74%
+cpm_v2_e4,14,Vascular,RGS5 MMP9 MCAM CARMN TAGLN mural; Vascular 96%
+cpm_v2_e4,15,Vascular,154 reads RGS5 MMP9 MCAM NOTCH3 mural profile; Vascular 70%
+cpm_v2_e4,16,Malig.cand,ELOVL5 PLAUR SERPINE1 MMP1 ATF3 stress; Malig.cand 72%
+cpm_v2_e4,17,unresolved,scattered PHACTR1 PPCS IL27RA GATA3 CD19; his c17 unresolved 49%
+cpm_v2_e4,18,T,TRAC CCL5 IL32 CD8A CORO1A; T 67%
+cpm_v2_e4,19,Vascular,VWF PLVAP EGFL7 PECAM1 KDR endothelial; Vascular 94%
+cpm_v2_e4,20,ECM_like,MKI67 CENPF cycling on GDF15 SLC3A2 ID2 stress background; his ECM_like cells 91%
+cpm_v2_e4,21,TAM,FCGBP C1QC STAB1 CD74 with MKI67 RRM2 cycling; TAM 55%
+cpm_v2_e4,22,unresolved,2 cells no DEG; borrowed unresolved 100%
+cpm_v2_e4,23,Malig.cand,2 cells no DEG; borrowed ECM_like/Malig.cand 50/50 tumour; as cpm_tn_e4 c22

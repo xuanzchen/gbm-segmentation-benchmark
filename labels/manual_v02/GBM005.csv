@@ -1,0 +1,74 @@
+arm,cluster,label,reason
+linsize,0,OPC_like,COL20A1 OLIG2 OLIG1 SOX6 PTPRZ1; his OPC_like 72%
+linsize,1,Malig.cand.low,118 reads no DEG; his low-complexity population (Malig.cand.low 35% plurality; tumour 87%)
+linsize,2,Malig.cand,weak FAM107A IGFBP5 WWTR1 MT3; no label has half (OPC_like 38% Malig.cand.low 33%); tumour
+linsize,3,AC_like,EFEMP1 GJA1 AQP4 CPE; his AC_like 87%
+linsize,4,AC_like,AQP4 ATP1B2 ADGRV1 SLC4A4; his AC_like 70%
+linsize,5,TAM,FCGBP SPP1 C3 C1QC CD74 (moderate); his TAM 73%
+linsize,6,AC_like,CHI3L1 AQP4 GJA1 CLU EFEMP1 (192 reads; scattered JCHAIN GZMA); his AC_like 60%
+linsize,7,TAM,C3 FCGBP CD74 C1QC HLA-DRA strong; his TAM 98%
+linsize,8,Malig.cand,H1-3 H4C1 RRM2 FANCI cycling; his Malig.cand 82%
+linsize,9,Malig.cand,KPNA2 CDCA3 MKI67 CCNB2 mitotic; his Malig.cand 83%
+linsize,10,Malig.cand,CDCA7 MCM4 PCNA S-phase; his Malig.cand 62%
+linsize,11,Vascular,FN1 COL4A1 TAGLN CARMN RGS5 ACTA2 PDGFRB mural; his Vascular 87%
+linsize,12,Vascular,VWF EGFL7 ANGPT2 KDR PECAM1 endothelial; his Vascular 98%
+linsize,13,OLG,PLP1 PTGDS CLDN11 TF MAG; his OLG 85%
+linsize,14,unresolved,114 reads; scattered LSP1 VLDLR PBK VSIR; his unresolved 74%
+linsize,15,Malig.cand,ICAM1 VCAM1 CXCL8 TNFAIP3 LIF inflammatory; his Malig.cand 69%
+comseg,0,OPC_like,COL20A1 EGFR PTPRZ1 OLIG2 SOX6; his OPC_like 55%
+comseg,1,Malig.cand.low,75 reads no DEG; his low-complexity population (tumour 82%; Malig.cand.low 21%); as linsize c1
+comseg,2,Malig.cand,FAM107A PTPN11 FGF1 WWTR1 IGFBP5; no label has half (OPC_like 36% Malig.cand.low 24%); tumour; as linsize c2
+comseg,3,AC_like,CHI3L1 AQP4 GJA1 ATP1B2 SPARCL1; his AC_like 74%
+comseg,4,AC_like,EFEMP1 GJA1 AQP4 CRYAB CPE; his AC_like 75%
+comseg,5,TAM,FCGBP SPP1 C3 CD74 C1QC (moderate); his TAM 65%
+comseg,6,Malig.cand,H1-3 H4C1 RRM2 TYMS cycling; his Malig.cand 72%
+comseg,7,TAM,FCGBP C3 SPP1 CD74 C1QC strong; his TAM 97%
+comseg,8,Malig.cand,KPNA2 CDCA3 MKI67 PTTG1 mitotic; his Malig.cand 74%
+comseg,9,Malig.cand,CDCA7 MCM4 PCNA S-phase; his Malig.cand 64%
+comseg,10,Vascular,FN1 COL4A1 TAGLN CARMN RGS5 mural; his Vascular 85%
+comseg,11,OLG,PLP1 PTGDS TF CLDN11 MAG; his OLG 80%
+comseg,12,Vascular,VWF EGFL7 ANGPT2 PECAM1 KDR endothelial; his Vascular 95%
+comseg,13,unresolved,114 reads; scattered LSP1 AHSA1 PBK VLDLR; his unresolved 68%
+comseg,14,Malig.cand,ICAM1 VCAM1 NFKBIA CXCL8 LIF inflammatory; his Malig.cand 66%
+comseg,15,TAM,C3 FCGBP SPP1 MS4A4A plus MKI67 CDK1 (cycling TAM); his TAM 96%
+cpm_tn_e4,0,OPC_like,COL20A1 PTPRZ1 OLIG2 OLIG1 LHFPL3; his OPC_like 65%
+cpm_tn_e4,1,Malig.cand.low,110 reads; only GFAP 0.3; his low-complexity population (Malig.cand.low 34% plurality); as linsize c1
+cpm_tn_e4,2,AC_like,AQP4 ATP1B2 SPARCL1 ADGRV1 SLC1A3; his AC_like 55%
+cpm_tn_e4,3,Malig.cand,H1-3 TYMS RRM2 CENPU FANCI cycling; his Malig.cand 71%
+cpm_tn_e4,4,AC_like,EFEMP1 GJA1 AQP4 ITM2C CPE; his AC_like 85%
+cpm_tn_e4,5,TAM,FCGBP C3 CD74 SPP1 C1QC strong; his TAM 96%
+cpm_tn_e4,6,Malig.cand.low,34 reads no DEG; tumour background (AC_like OPC_like Malig.cand ~21% each; TAM 16%)
+cpm_tn_e4,7,Malig.cand.low,65 reads; only weak CHI3L1 CLU; tumour background (AC_like 34% Malig.cand.low 22%)
+cpm_tn_e4,8,Malig.cand,KPNA2 CDCA3 MKI67 KIF2C mitotic; his Malig.cand 80%
+cpm_tn_e4,9,TAM,SPP1 FCGBP C1QC C3 CD74 (moderate); his TAM 61%
+cpm_tn_e4,10,AC_like,CHI3L1 AQP4 GJA1 EFEMP1 (scattered JCHAIN GZMA); his AC_like 69%
+cpm_tn_e4,11,TAM,69 reads but clear FCGBP C3 SPP1 C1QC CD74; his TAM 55%
+cpm_tn_e4,12,Vascular,VWF EGFL7 ANGPT2 PECAM1 KDR endothelial; his Vascular 92%
+cpm_tn_e4,13,Vascular,FN1 COL4A1 CARMN PDGFRB RGS5 mural; his Vascular 95%
+cpm_tn_e4,14,unresolved,90 reads; scattered LSP1 PBK VLDLR VSIR; his unresolved 65%
+cpm_tn_e4,15,OLG,PLP1 PTGDS TF CLDN11 MAG; his OLG 81%
+cpm_tn_e4,16,Vascular,77 reads but FN1 COL4A1 TAGLN ACTA2 RGS5; his Vascular 57%
+cpm_tn_e4,17,Malig.cand,50 reads; histone H1-3 H4C13 H4C1 (cycling); Malig.cand 28% plurality; tumour
+cpm_tn_e4,18,Malig.cand,ICAM1 VCAM1 NFKBIA CXCL8 LIF inflammatory; his Malig.cand 74%
+cpm_tn_e4,19,TAM,MKI67 CDK1 plus C3 FCGBP SPP1 C1QC (cycling TAM); his TAM 91%
+cpm_v2_e4,0,OPC_like,COL20A1 PTPRZ1 OLIG1 OLIG2 LHFPL3; his OPC_like 59%
+cpm_v2_e4,1,Malig.cand.low,91 reads; only GFAP 0.3; his low-complexity population (Malig.cand.low 30% plurality); as linsize c1
+cpm_v2_e4,2,AC_like,AQP4 CHI3L1 ATP1B2 SPARCL1 ADGRV1; his AC_like 62%
+cpm_v2_e4,3,AC_like,EFEMP1 GJA1 AQP4 CHI3L1 CPE; his AC_like 80%
+cpm_v2_e4,4,Malig.cand,H1-3 TYMS RRM2 CENPU FANCI cycling; his Malig.cand 72%
+cpm_v2_e4,5,TAM,FCGBP C3 CD74 SPP1 C1QC strong; his TAM 96%
+cpm_v2_e4,6,Malig.cand.low,54 reads; only weak CHI3L1; tumour background (AC_like 34% Malig.cand.low 19%)
+cpm_v2_e4,7,Malig.cand.low,27 reads no DEG; tumour background (OPC_like AC_like Malig.cand 21% each; TAM 16%)
+cpm_v2_e4,8,Malig.cand,KPNA2 NUSAP1 CDCA3 MKI67 mitotic; his Malig.cand 76%
+cpm_v2_e4,9,TAM,SPP1 FCGBP C1QC CD74 (moderate); his TAM 63%
+cpm_v2_e4,10,TAM,61 reads but clear FCGBP C3 SPP1 C1QC CD74; his TAM 55%
+cpm_v2_e4,11,Vascular,71 reads but COL4A1 FN1 TAGLN ACTA2 VWF; his Vascular 65%
+cpm_v2_e4,12,Malig.cand,70 reads; histone H1-3 H4C13 H4C1 (cycling); Malig.cand 31% plurality; tumour
+cpm_v2_e4,13,unresolved,77 reads; scattered LSP1 PBK PDGFA VLDLR; his unresolved 61%
+cpm_v2_e4,14,OLG,PLP1 PTGDS TF CLDN11 MAG; his OLG 72%
+cpm_v2_e4,15,Vascular,FN1 CARMN COL4A1 PDGFRB RGS5 mural; his Vascular 95%
+cpm_v2_e4,16,Vascular,VWF EGFL7 HSPG2 ANGPT2 KDR endothelial; his Vascular 98%
+cpm_v2_e4,17,Malig.cand,VCAM1 ICAM1 NFKBIA CXCL8 LIF inflammatory; his Malig.cand 68%
+cpm_v2_e4,18,Malig.cand.low,32 reads; only SMAD3 (likely artefact); tumour background (AC_like 24% OPC_like 21%)
+cpm_v2_e4,19,Malig.cand,35 reads; NFKBIA TNFAIP3 CXCL8 ICAM1 LIF = his inflammatory tumour program (c12)
+cpm_v2_e4,20,TAM,MKI67 CDK1 plus C3 FCGBP SPP1 (cycling TAM); his TAM 94%

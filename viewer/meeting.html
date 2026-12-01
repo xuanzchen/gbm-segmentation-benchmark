@@ -1,0 +1,1021 @@
+<title>GBM Segmentation Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a report for the group meeting, read top to bottom: 1 reads captured (all samples), then for the chosen sample
+   2 main types, 3 inside one type, 4 in the tissue. A sticky bar holds the sample switch. */
+:root {
+  --bg: #f3f4f1; --surface: #ffffff; --ink: #1c2226; --ink2: #48535a; --muted: #7d878c; --line: #dde0dc;
+  --chip: #e9ebe7; --active: #1c2226; --active-ink: #f6f7f4; --focus: #2f6fb0; --dim: #dcdfdb;
+  --band: rgba(47, 111, 176, 0.10); --good: #1d7a4f; --warn: #b4561b;
+  --seq0: #dfeaf8; --seq1: #5f9de4; --seq2: #153d78; --zneg: #3b6fb6; --zmid: #e9ebe7; --zpos: #c0392b;
+  --f-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121619; --surface: #1a1f23; --ink: #e6eaeb; --ink2: #b3bcc1; --muted: #879298; --line: #2b3237;
+    --chip: #232a2f; --active: #e6eaeb; --active-ink: #121619; --focus: #7fb4e6; --dim: #2c3338;
+    --band: rgba(127, 180, 230, 0.14); --good: #5fc994; --warn: #f0a070;
+    --seq0: #23344b; --seq1: #3f87df; --seq2: #cfe5ff; --zneg: #5b8fd6; --zmid: #2c3338; --zpos: #e2645c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121619; --surface: #1a1f23; --ink: #e6eaeb; --ink2: #b3bcc1; --muted: #879298; --line: #2b3237;
+  --chip: #232a2f; --active: #e6eaeb; --active-ink: #121619; --focus: #7fb4e6; --dim: #2c3338;
+  --band: rgba(127, 180, 230, 0.14); --good: #5fc994; --warn: #f0a070;
+  --seq0: #23344b; --seq1: #3f87df; --seq2: #cfe5ff; --zneg: #5b8fd6; --zmid: #2c3338; --zpos: #e2645c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 1480px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+header.top .wrap { padding-block: 18px 14px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+h1 { font-size: 1.4rem; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin: 0; color: var(--ink2); max-width: 80ch; }
+.lang { font: 500 12px var(--f-ui); border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { padding-block: 9px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 500; }
+.ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--chip); border-radius: 7px; padding: 2px; gap: 2px; }
+.seg button, .chips button { font: 500 13px var(--f-ui); border: 0; background: transparent; color: var(--ink2); padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--active); color: var(--active-ink); }
+.seg button:hover:not([aria-pressed="true"]) { color: var(--ink); background: var(--line); }
+.seg button .tag { font-size: 10.5px; opacity: 0.7; margin-left: 3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--line); background: var(--surface); padding: 4px 9px; display: inline-flex; align-items: center; gap: 6px; }
+.chips button[aria-pressed="true"] { border-color: var(--active); background: var(--active); color: var(--active-ink); }
+.chips button .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.chips button .n { font: 400 11px var(--f-mono); opacity: 0.7; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+main { padding-block: 18px 48px; display: flex; flex-direction: column; gap: 22px; }
+section.part { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.part-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.part-head .no { font: 600 12px var(--f-mono); color: var(--muted); }
+.part-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.part-head .q { color: var(--ink2); }
+.note { color: var(--ink2); font-size: 12.5px; max-width: 95ch; }
+.row-ctl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.tbl-wrap { overflow-x: auto; }
+table.ov { border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 640px; }
+table.ov th, table.ov td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.ov th:first-child, table.ov td:first-child { text-align: left; }
+table.ov th { font-size: 12px; color: var(--ink2); font-weight: 600; }
+table.ov td .bar-in { display: inline-block; height: 7px; border-radius: 2px; vertical-align: middle; margin-left: 6px; background: var(--seq1); opacity: 0.75; }
+table.ov tr.cur td { background: var(--band); }
+table.ov td.best { font-weight: 600; color: var(--ink); }
+table.ov td.best::after { content: "▼"; font-size: 8px; color: var(--good); margin-left: 3px; vertical-align: 1px; }
+.pur { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; }
+.pur h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.pur table.ov td .own { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+.pur table.ov td.best .own { font-weight: 400; }
+.comp { display: flex; flex-direction: column; gap: 5px; border-top: 1px solid var(--line); padding-top: 12px; }
+.comp h3 { margin: 0 0 2px; font-size: 13.5px; font-weight: 600; }
+.comp-row { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 10px; align-items: center; font-size: 12.5px; }
+.comp-name { color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.comp-bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; background: var(--chip); }
+.comp-bar span { display: flex; align-items: center; justify-content: center; font: 500 10.5px var(--f-ui); color: #ffffff; min-width: 0; overflow: hidden; white-space: nowrap; }
+table.ov.sub td, table.ov.sub th { padding: 4px 8px; }
+table.ov.sub th.l, table.ov.sub td.l { text-align: left; }
+table.ov.sub tbody tr { cursor: pointer; }
+table.ov.sub tbody tr:hover td, table.ov.sub tbody tr.on td { box-shadow: inset 0 0 0 999px var(--band); }
+table.ov.sub tbody tr.on td.sid { font-weight: 600; }
+table.ov.sub td.sid { font-family: var(--f-mono); text-align: left; }
+table.ov.sub td.sid .sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+table.ov.sub td.heat { min-width: 3.4rem; font-variant-numeric: tabular-nums; }
+table.ov.sub td.pos { color: var(--warn); font-weight: 600; }
+table.ov.sub td.neg { color: var(--focus); font-weight: 600; }
+table.ov.sub td.g { font-family: var(--f-mono); font-size: 12px; white-space: normal; min-width: 16rem; }
+table.ov.sub .pin { font-size: 9.5px; color: var(--muted); margin-left: 1px; vertical-align: 3px; }
+table.ov.sub .m { color: var(--muted); }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 500; padding: 1px 7px; border-radius: 10px; white-space: nowrap; }
+.tag.t-other { background: rgba(180, 86, 27, 0.14); color: var(--warn); }
+.tag.t-scatter { background: var(--chip); color: var(--ink2); }
+.tag.t-background { background: rgba(47, 111, 176, 0.12); color: var(--focus); }
+.dpleg { margin-top: 2px; align-items: center; }
+.dpleg .m { color: var(--muted); font-size: 11px; }
+.dpleg svg { vertical-align: middle; }
+.zbar { display: inline-block; width: 120px; height: 9px; border-radius: 2px; background: linear-gradient(90deg, var(--zneg), var(--zmid), var(--zpos)); margin: 0 5px; vertical-align: middle; }
+table.ov td.sample { font-family: var(--f-mono); cursor: pointer; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink2); }
+.legend .it { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend .sw { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 12px; }
+.cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cell .name { font-size: 12.5px; font-weight: 600; }
+.cell .name span { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cell.on canvas { outline: 2px solid var(--focus); }
+.sq { position: relative; width: 100%; aspect-ratio: 1; }
+.sq canvas, .sp canvas { width: 100%; height: 100%; display: block; border-radius: 6px; background: var(--surface); outline: 1px solid var(--line); cursor: crosshair; touch-action: none; }
+.sp { position: relative; width: 100%; }
+.dp { overflow-x: auto; min-width: 0; padding-bottom: 4px; }
+.dp svg { display: block; }
+.tray { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.tray-sec { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+.tray-sec .lab { padding-top: 6px; }
+.status { color: var(--ink2); padding: 30px 0; }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); max-width: 360px; font-variant-numeric: tabular-nums; }
+.tip .g { font-family: var(--f-mono); font-weight: 500; }
+.tip .m { color: var(--muted); }
+select { font: 500 13px var(--f-ui); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.small-btn { font: 500 12px var(--f-ui); border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 5px; padding: 4px 10px; cursor: pointer; }
+footer.notes { color: var(--ink2); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+footer.notes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; max-width: 110ch; }
+footer.notes h2 { font-size: 13px; margin: 0; font-weight: 600; color: var(--ink); }
+.mono { font-family: var(--f-mono); }
+/* 4. read reassignment table */
+table.ov.rs td { min-width: 4.6rem; }
+table.ov.rs td .own { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+table.ov.rs td .own.wk, table.ov.rs td.warnk { color: var(--warn); font-weight: 600; }
+table.ov.rs td.dn { color: var(--good); }
+table.ov.rs td.up { color: var(--warn); }
+table.ov.rs td.strong { font-weight: 600; }
+table.ov.rs td.m { color: var(--muted); }
+table.ov.rs tr.rs-base td { color: var(--ink2); background: var(--chip); }
+@media (max-width: 760px) { .tray-sec { grid-template-columns: minmax(0, 1fr); gap: 4px; } .tray-sec .lab { padding-top: 0; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div style="min-width:0">
+      <h1 id="t-title">GBM segmentation review</h1>
+      <p class="lede" id="t-lede"></p>
+    </div>
+    <button class="lang" id="langBtn" type="button">中文</button>
+  </div>
+</header>
+<div class="bar"><div class="wrap">
+  <div class="ctl"><span class="lab" id="t-sample">Sample</span><div class="seg" id="sampleSeg"></div></div>
+  <div class="ctl"><span class="lab" id="t-methods">Methods</span><div class="chips" id="armChips"></div></div>
+</div></div>
+
+<main class="wrap">
+  <section class="part" id="p1">
+    <div class="part-head"><span class="no">1</span><h2 id="t-p1"></h2><span class="q" id="t-p1q"></span></div>
+    <div class="row-ctl"><span class="lab" id="t-metric"></span><div class="seg" id="metricSeg"></div></div>
+    <div class="tbl-wrap" id="ovTable"></div>
+    <p class="note" id="t-p1n"></p>
+  </section>
+
+  <section class="part" id="p2">
+    <div class="part-head"><span class="no">2</span><h2 id="t-p2"></h2><span class="q" id="t-p2q"></span></div>
+    <div class="legend" id="famLegend"></div>
+    <div class="row-ctl" id="umapRow2"><span class="lab" id="t-umap2"></span><div class="seg" id="umapSeg2"></div></div>
+    <div class="grid" id="mainGrid"></div>
+    <div class="pur" id="cluBlock"><h3 id="t-cluH"></h3>
+      <div class="row-ctl"><span class="lab" id="t-cluLay"></span><div class="seg" id="cluLaySeg"></div></div>
+      <div class="dp" id="cluDp"></div>
+      <div id="cluLeg"></div>
+      <div class="tray" id="cluTray"></div>
+      <p class="note" id="t-cluN"></p></div>
+    <div class="comp" id="mainComp"></div>
+    <div class="pur" id="purity"></div>
+    <p class="note" id="t-p2n"></p>
+  </section>
+
+  <section class="part" id="p4">
+    <div class="part-head"><span class="no">3</span><h2 id="t-p4"></h2><span class="q" id="t-p4q"></span></div>
+    <div class="row-ctl">
+      <span class="lab" id="t-hl"></span><select id="hlSel"></select>
+      <button class="small-btn" type="button" id="resetView"></button>
+      <span class="lab" id="t-cases"></span><div class="chips" id="caseChips"></div>
+    </div>
+    <div class="legend" id="spLegend"></div>
+    <div class="grid" id="spGrid" style="grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));"></div>
+    <p class="note" id="t-p4n"></p>
+  </section>
+
+  <section class="part" id="p5">
+    <div class="part-head"><span class="no">4</span><h2 id="t-p5"></h2><span class="q" id="t-p5q"></span></div>
+    <div class="row-ctl">
+      <span class="lab" id="t-rsBase"></span><div class="seg" id="rsBaseSeg"></div>
+      <span class="lab" id="t-rsView"></span><div class="seg" id="rsViewSeg"></div>
+      <span class="lab" id="t-rsFam" hidden></span><div class="seg" id="rsFamSeg" hidden></div>
+    </div>
+    <div class="tbl-wrap" id="rsTable"></div>
+    <p class="note" id="rsNote"></p>
+  </section>
+
+  <footer class="notes" id="notes"></footer>
+</main>
+<div class="tip" id="tip" hidden></div>
+
+<script>
+(() => {
+"use strict";
+const SAMPLES = ["GBM002", "GBM003", "GBM005", "GBM006", "GBM007", "GBM009", "GBM019", "GBM024", "GBM010", "GBM016"];   // GBM019 / GBM024: tumour with neurons (2026-11-28)
+const NORMAL = new Set(["GBM010", "GBM016"]);
+const PAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#8a5cc2", "#e87ba4", "#3fb5c8", "#a35a2a", "#7c8b2b",
+  "#5b67cf", "#c9a227", "#d06d9b", "#2f8f6b", "#9a7bd1", "#5f8fb0", "#b84a3a"];
+const LINEAGE_COL = { tumour: "#2a78d6", glia: "#0f8a8a", oligo: "#eda100", myeloid: "#eb6834", vascular: "#1baf7a", immune: "#e87ba4", neuron: "#9aa3a8" };
+// preset examples: sample, label to highlight, why
+const CASES = [
+  { s: "GBM007", label: "Plasma", en: "GBM007 plasma cells", zh: "GBM007 浆细胞" },
+  { s: "GBM003", label: "Mast", en: "GBM003 mast cells", zh: "GBM003 肥大细胞" },
+  { s: "GBM006", label: "NPC_like", en: "GBM006 NPC-like half", zh: "GBM006 神经前体样那半" },
+  { s: "GBM009", label: "AC_like", en: "GBM009 astro-like half", zh: "GBM009 星形样那半" },
+  { s: "GBM010", label: "OLG_like", en: "GBM010 low-read oligodendrocytes", zh: "GBM010 低读数少突" },
+  { s: "GBM019", label: "Neuron", en: "GBM019 neurons", zh: "GBM019 神经元" },
+  { s: "GBM024", label: "Neuron", en: "GBM024 neurons", zh: "GBM024 神经元" },
+  { s: "GBM024", label: "T", en: "GBM024 T cells (only ComSeg separates them)", zh: "GBM024 T 细胞（只有 ComSeg 分出来）" }
+];
+const TXT = {
+  en: {
+    title: "GBM segmentation review",
+    lede: "Five segmentations of the same tissue, each annotated with the labmate's single-sample pipeline and settings. The original ClusterMap result keeps his labels; the other four were labelled cluster by cluster. Labels are shown by family.",
+    sample: "Sample", normal: "normal", methods: "Methods", zLab: "Colour: z-score of the mean (per gene, across the rows shown)", sizeLab: "Size: % of cells with a read",
+    p1: "Reads captured", p1q: "How much RNA does each method put into cells?",
+    metric: "Show", metrics: { reads: "Reads in cells", median: "Median reads per cell", cells: "Cells", low: "Low-quality cells", foreign: "Other-type marker reads, non-tumour cells" },
+    p1n: "Reads in cells: the number of reads in the QC-passed cells of a method. Low-quality cells: share of cells labelled Malig.cand.low or unresolved. Other-type marker reads: in the myeloid, vascular, oligodendrocyte and normal glial cells, the reads of other cell types' marker genes as a share of all their reads (pooled); it does not depend on how many reads a cell has, and a cell that takes in a neighbour's RNA raises it. ▼ marks the lowest of a row. Click a sample to open it below.",
+    p2: "Main types", p2q: "Do the methods find the same main types, and are their clusters clean?",
+    p2n: "UMAP, “each method's own”: the UMAP the labmate's pipeline makes for that method with his settings of the sample (for the original result this is exactly his UMAP); positions are not comparable between panels. “All methods in one”: 15,000 random cells per method embedded together, so positions are comparable; the other methods' cells are grey. Point at a cell to light up its family in every panel. Bars: share of each family among the method's cells. The main types agree across methods; where they differ is inside the types (part 3).",
+    compH: "Family share of each method's cells",
+    cluH: "Each method's clusters and the labmate's markers", cluLay: "Rows", cluLays: { label: "Grouped by label (all methods)", arm: "One plot per method" },
+    cluN: "Rows: the clusters of each method (the labmate's pipeline with his settings of the sample; the original = his clusters and his labels, the other methods labelled cluster by cluster); number = cells. Columns: his marker table annotation_markers.csv (choose groups below). A clean cluster has large dark dots only in its own type's group; dots in other groups mean other types' RNA in its cells. Colour: z-score of each gene's mean expression across the rows shown (blue = below the average row, red = above; clipped at ±2.5), so it changes with the methods selected at the top; dot size: % of cells with a read, not drawn under 2%; faint rows: fewer than 20 cells. Point at a row to light up its family in the UMAP above.",
+    umapLab: "UMAP", umapModes: { own: "Each method's own (labmate's pipeline)", joint: "All methods in one" },
+    purH: "Other-type marker reads (% of all reads of the family's cells)", purOwn: "own type",
+    purN: (g) => `A bigger but clean cell keeps the same share; a cell that takes in a neighbour's RNA raises it. Small figure under each value: reads of the family's own markers. ▼ = lowest of the row. Marker genes: ${g}.`,
+    lin: { glial: "glial / tumour", myeloid: "myeloid", vascular: "vascular", oligo: "oligodendrocyte" },
+    p3: "Inside one type", p3q: "Within one family, which subclusters does each method have more or fewer of?",
+    type: "Family",
+    subMeta: (k, nc) => `${k} cells from each method, clustered together into ${nc} subclusters`,
+    p3n: "Each method gives the same number of cells of the family (at most 6,000); they are clustered once together (1,000 variable genes, PCA 30, 20 neighbours, Leiden 1.0), so the same subcluster means the same kind of cell in every method. UMAP: by default the joint one of this re-clustering; “each method's own” shows the same cells on the method's own UMAP from the labmate's pipeline; point at a table row to light up its subcluster, click a row to keep it lit.",
+    subTabH: "Subclusters: share of each method's cells of this family",
+    cols: { sub: "Subcluster", tag: "Tag", diff: "R40 − others", genes: "Top genes (small: % of its cells with a read)", reads: "Median reads" },
+    tags: { other: "other type's genes", scatter: "scattered genes", background: "background genes", normal: "–" },
+    subTabN: "Rows sorted by how much the original R40 differs from the mean of the other four methods (percentage points; orange = more in R40, blue = fewer). Tags: “other type's genes” = at least 2 of its top-10 genes are markers of another cell type (point at the tag for which); “scattered genes” = its top genes are each found in few of its cells (median under 15%), a group of rare, unexpected genes rather than a cell programme (mostly cells with few reads); “background genes” (set by hand) = genes not expected in this cell type, each in about half of its cells versus a quarter elsewhere, and no gene of its own type in its top 10 (cells with many reads, seen in R40 and linsize in normal tissue). Tags come from these rules; every row with a tag or with R40 at least 5 points from the others was checked by eye, ✓ = changed by hand.",
+    dprow: "Dot plot", dpRows: { pool: "One row per subcluster", split: "Split by method" }, dpOwner: "marker of", noDp: "No subcluster has a clear marker here.",
+    dpgenes: "Genes", geneModes: { his: "Labmate's marker table", own: "Each subcluster's own markers" },
+    subDpN: "Genes, “labmate's marker table”: his annotation_markers.csv (cell-type markers, then tumour states; choose groups below). Inside one family its cell-type markers are expected in every subcluster; the differences are in the tumour states and in the other types' markers. “Each subcluster's own markers”: its first 3 genes found in at least 25% of its cells and at least 1.4 times higher than in the other subclusters. Colour: z-score of each gene's mean expression across the rows shown (blue = below the average row, red = above; clipped at ±2.5); dot size: % of cells with a read, not drawn under 2%. A subcluster without columns has no gene of its own (often the “scattered genes” ones).",
+    p4: "In the tissue", p4q: "Where do the cells sit, and does a method separate a small population?",
+    hl: "Highlight", none: "none (colour by family)", reset: "Reset view", cases: "Examples",
+    p4n: "Cell centres in the stitched sample, up to 60,000 random cells per method. Scroll to zoom and drag to pan; all panels move together. With a label highlighted, the count above a panel (≈) is estimated from the shown cells; Examples zoom to where the label is densest. Scale bar in µm (0.142 µm per pixel).",
+    p5: "Read reassignment", p5q: "After segmentation, does moving reads between cells make the cells cleaner?",
+    rsBase: "Segmentation", rsBases: { comseg: "ComSeg", r40: "original R40" }, rsView: "Show", rsViews: { sum: "Summary over samples", sample: "Per sample" }, rsFam: "Family",
+    rsFamName: { tumour: "tumour", glia: "normal glia", myeloid: "myeloid", vascular: "vascular", oligo: "oligodendrocyte", neuron: "neuron" },
+    rsCols: { method: "Method", n: "Samples with results", kept: "Reads kept" },
+    rsNone: "No reassignment (baseline, %)", rsSamples: "samples", rsKept: "reads kept", rsBefore: "before", rsAfter: "after", rsRunning: "not run",
+    rsN: (u) => `Metric: of all reads in the cells of a family, the share from other cell types' marker genes (the labmate's marker table). Summary: each cell is the change after reassignment in percentage points (negative = cleaner, green); the small figure is the samples where it went down / samples with results; the baseline row is the mean share without reassignment. FastReseg, ResolVI, MisTIC and SPLIT ran on all 10 samples; cellAdmix on 7 — we skipped it for GBM009, GBM019 and GBM024 because it takes 85–90% of the compute and changed little on the others — so its row averages those 7 samples only. Tumour comes from tumour samples only, normal glia from the two normal samples (GBM010, GBM016). Reads kept: the family's reads after reassignment as a share of before (orange under 90%); SPLIT drops the reads it calls contamination, so it cleans by keeping about half of them. Left as they were (known gaps): the last 3 FOVs of GBM019 ComSeg for MisTIC (MisTIC error) and FOV Position150 of GBM003 R40 for FastReseg (FastReseg error); two R40 FOVs have no typed cells (GBM003 Position164, GBM019 Position175), so there is nothing to reassign there. Per sample: the small figure under each change is the reads kept; point at a cell for the values before and after. “…” = not run. Data as of ${u}.`,
+    medReads: "median reads", cells: "cells", reads: "reads", ofCells: "of the method's cells", mix: "labels in this row",
+    top10: "top-10 markers", mean: "mean", pct: "cells with a read", scaled: "scaled", noGenes: "No marker groups selected.",
+    tray: "Marker genes", defaults: "Defaults", clear: "Clear",
+    sec: { markers: "Cell-type markers (labmate's table)", states: "Tumour states, cycling", specific: "Most specific in his result" },
+    loading: (s) => `Loading ${s}…`, loadErr: (s) => `Could not load the data for ${s}.`,
+    notesH: "How the data were made",
+    notes: [
+      "Methods: the labmate's original ClusterMap result (Otsu DAPI mask, radius 40) and four of ours on the same reads: ClusterMap linsize (delivered), ComSeg, and Cellpose TissueNet / cpsam v2 on the all-round merge with 4 µm expansion. The two mask-only Cellpose versions were dropped: they keep only 27–81% of the reads.",
+      "Annotation: every method went through the labmate's single-sample pipeline with his atlas_v01 settings of the sample (2,000 variable genes, PCA 1:30, Louvain; his k and resolution per sample). Rerunning it on his data reproduced his clusters cell for cell.",
+      "Labels: the original result keeps his atlas_manual_v02 labels; each cluster of the other methods was labelled from its markers, its reads, and which of his cells its reads sit in, following his conventions (checked blind on three other samples: 88–97% of cells in the same family as his labels).",
+      "Families: tumour (Malig.cand, AC / OPC / NPC / ECM-like), normal glia (Astrocytes, OPC), oligodendrocyte (OLG, OLG_like), myeloid (TAM, Microglia), vascular, lymphoid and other immune (T, Plasma, Mast), mixed (his *-mixed labels), low quality (Malig.cand.low, unresolved).",
+      "Expression: total reads per cell normalised to 10,000, then log(x + 1); dot colour scaled per gene to its maximum over the rows of the plot.",
+      "Depth-fair checks (added after the first look suggested the original result is cleanest): the original cells are the biggest, with 1.2–1.9 times the median reads of ours. Per read, though, its non-tumour cells hold the most other-type marker RNA: ComSeg is lower in 29 of 30 sample × family rows and in all 24 non-tumour rows (on average 0.80 times the original); linsize is close to the original."
+    ]
+  },
+  zh: {
+    title: "GBM 分割方法对比",
+    lede: "同一块组织的 5 种分割，都用师兄的单样本流程和参数注释。原始 ClusterMap 结果用他的标签，其余 4 种逐个 cluster 标注。标签按大类显示。",
+    sample: "样本", normal: "正常", methods: "方法", zLab: "颜色：平均表达的 z-score（每个基因在显示的各行之间）", sizeLab: "大小：有读数的细胞 %",
+    p1: "读数收进了多少", p1q: "每种方法把多少 RNA 读数放进了细胞？",
+    metric: "显示", metrics: { reads: "细胞内读数", median: "细胞中位读数", cells: "细胞数", low: "低质量细胞", foreign: "非肿瘤细胞的外来 marker 读数" },
+    p1n: "细胞内读数：一种方法通过 QC 的细胞里的读数总数。低质量细胞：标为 Malig.cand.low 或 unresolved 的细胞比例。外来 marker 读数：髓系、血管、少突、正常胶质细胞的全部读数里，来自别的细胞类型 marker 的比例（合在一起算）；它不受细胞读数多少影响，细胞混进邻居的 RNA 就会升高。▼ 标出每行最低的。点样本名可在下面打开该样本。",
+    p2: "主要类型", p2q: "各方法分出的大类一样吗？每个 cluster 干不干净？",
+    p2n: "UMAP，“各方法自己的”：师兄流程按该样本参数给这种方法算的 UMAP（原始结果就是他的 UMAP），各格之间位置不能直接比。“所有方法合在一起”：每种方法随机取 15,000 个细胞一起计算，位置可以比，其他方法的细胞是灰色。鼠标指到某个细胞，所有格子都会点亮它的大类。条形图：各大类占该方法细胞的比例。各方法的大类是一致的，差别在大类里面（第 3 部分）。",
+    compH: "各方法细胞的大类组成",
+    cluH: "各方法的 cluster 与师兄的 marker", cluLay: "行", cluLays: { label: "按标签分组（所有方法）", arm: "每种方法一张" },
+    cluN: "行：每种方法自己的 cluster（师兄的流程和该样本参数；原始结果是他的 cluster 和标签，其他方法是逐个 cluster 标的）；右边的数是细胞数。列：他的 marker 表 annotation_markers.csv（下面可以选组）。干净的 cluster 只在自己类型那组有深色大点；别的组也有点，说明细胞里混进了别的类型的 RNA。颜色：每个基因的平均表达在显示的各行之间算 z-score（蓝 = 低于平均，红 = 高于平均，截断在 ±2.5），所以会随顶部选的方法变；点大小：有读数的细胞 %，不到 2% 不画；淡色行：少于 20 个细胞。鼠标指到某一行，上面的 UMAP 会点亮它的大类。",
+    umapLab: "UMAP", umapModes: { own: "各方法自己的（师兄流程）", joint: "所有方法合在一起" },
+    purH: "外来 marker 读数（占该类细胞全部读数的 %）", purOwn: "自身类型",
+    purN: (g) => `细胞只是更大但干净，这个比例不变；混进邻居的 RNA 就会升高。每个数下面的小字是该类自身 marker 的读数占比。▼ = 每行最低。Marker 基因：${g}。`,
+    lin: { glial: "胶质 / 肿瘤", myeloid: "髓系", vascular: "血管", oligo: "少突" },
+    p3: "类内再聚类", p3q: "同一大类里，各方法哪些亚群多、哪些少？",
+    type: "大类",
+    subMeta: (k, nc) => `每种方法各取 ${k} 个细胞，合在一起聚成 ${nc} 个亚群`,
+    p3n: "每种方法取同样多的该类细胞（最多 6,000），合在一起聚一次类（1,000 个高变基因，PCA 30，20 个邻居，Leiden 1.0），所以同一个亚群在各方法里是同一类细胞。UMAP 默认是这次合在一起聚类的；“各方法自己的”是把这些细胞放回师兄流程给该方法算的 UMAP 上；鼠标指到表里某一行会点亮这个亚群，点一下可以固定。",
+    subTabH: "亚群：占各方法这一大类细胞的比例",
+    cols: { sub: "亚群", tag: "标记", diff: "R40 − 其他", genes: "前几个基因（小字：该亚群有读数的细胞 %）", reads: "中位读数" },
+    tags: { other: "带别的类型基因", scatter: "杂乱基因", background: "背景基因", normal: "–" },
+    subTabN: "按原始 R40 和其他 4 种方法平均值的差排序（百分点；橙色 = R40 更多，蓝色 = 更少）。标记：“带别的类型基因” = 前 10 个基因里至少有 2 个是别的细胞类型的 marker（鼠标指到标记可看是哪些）；“杂乱基因” = 前几个基因各自只在很少的细胞里出现（中位数不到 15%），是一群零散、不该出现的基因，而不是一个细胞程序（多是读数少的细胞）；“背景基因”（手动标）= 这类细胞不该有的基因，各自出现在约一半的细胞里（别处约四分之一），而且前 10 个基因里没有它自身类型的基因（读数多的细胞，正常组织里 R40 和 linsize 才有）。标记按规则自动给出；有标记的、或 R40 与其他方法差 5 个百分点以上的行我都看过，✓ = 手动改过。",
+    dprow: "点图", dpRows: { pool: "每个亚群一行", split: "按方法拆开" }, dpOwner: "这是它的 marker：", noDp: "这里没有亚群有明确的 marker。",
+    dpgenes: "基因", geneModes: { his: "师兄的 marker 表", own: "每个亚群自己的 marker" },
+    subDpN: "基因，“师兄的 marker 表”：他的 annotation_markers.csv（先细胞类型 marker，再肿瘤状态；下面可以选组）。同一大类里，他的细胞类型 marker 本来就会出现在每个亚群里；差别在肿瘤状态和别的类型的 marker 上。“每个亚群自己的 marker”：它的前 3 个基因，要求至少 25% 的细胞有读数，并且比其他亚群高 1.4 倍以上。颜色：每个基因的平均表达在显示的各行之间算 z-score（蓝 = 低于平均，红 = 高于平均，截断在 ±2.5）；点的大小：有读数的细胞 %，不到 2% 不画。没有列的亚群说明它没有自己特有的基因（多是“杂乱基因”那类）。",
+    p4: "组织里的位置", p4q: "细胞在组织里的位置；有没有哪种方法单独分出了一小群细胞？",
+    hl: "高亮", none: "不高亮（按大类着色）", reset: "复位", cases: "例子",
+    p4n: "拼接后样本里的细胞中心，每种方法最多随机 60,000 个细胞。滚轮缩放，拖动平移，各格同步。高亮某个标签时，每格上方的数（≈）是按显示出的细胞估算的；点“例子”会放大到该标签最密的地方。比例尺单位 µm（每像素 0.142 µm）。",
+    p5: "读数重分配", p5q: "分割之后再把读数在细胞之间重新分配，细胞会不会更干净？",
+    rsBase: "分割结果", rsBases: { comseg: "ComSeg", r40: "原始 R40" }, rsView: "显示", rsViews: { sum: "各样本汇总", sample: "逐个样本" }, rsFam: "大类",
+    rsFamName: { tumour: "肿瘤", glia: "正常胶质", myeloid: "髓系", vascular: "血管", oligo: "少突", neuron: "神经元" },
+    rsCols: { method: "方法", n: "有结果的样本", kept: "保留 reads" },
+    rsNone: "不重分配（基线，%）", rsSamples: "个样本", rsKept: "保留 reads", rsBefore: "之前", rsAfter: "之后", rsRunning: "没有跑",
+    rsN: (u) => `指标：某一大类细胞的全部读数里，来自别的细胞类型 marker（师兄的 marker 表）的比例。汇总表：每格是加了重分配后这个比例的变化（百分点，负数 = 更干净，绿色），小字是变干净的样本数 / 有结果的样本数；基线行是不重分配时的平均比例。FastReseg、ResolVI、MisTIC、SPLIT 跑了全部 10 个样本；cellAdmix 只跑了 7 个——GBM009、GBM019、GBM024 没跑，因为它占了 85–90% 的计算量，而在其他样本上变化很小——所以它那一行只是这 7 个样本的平均。肿瘤一列只来自肿瘤样本，正常胶质一列只来自两个正常样本（GBM010、GBM016）。保留 reads：重分配后这一大类细胞的读数占原来的比例（低于 90% 标橙）；SPLIT 会去掉它判为混杂的读数，所以变干净的同时只剩一半左右。保持原样、没有重分配的部分（已知缺口）：GBM019 ComSeg 最后 3 个视野的 MisTIC（MisTIC 报错），GBM003 R40 视野 Position150 的 FastReseg（FastReseg 报错）；R40 里有两个视野没有已注释的细胞（GBM003 Position164、GBM019 Position175），本来就没有可分配的。逐个样本：每个变化下面的小字是保留 reads，鼠标指到格子上可以看前后的数值。“…” = 没有跑。数据更新于 ${u}。`,
+    medReads: "中位读数", cells: "个细胞", reads: "读数", ofCells: "占该方法细胞", mix: "这一行里的标签",
+    top10: "前 10 个 marker", mean: "平均", pct: "有读数的细胞", scaled: "缩放后", noGenes: "没有选 marker 组。",
+    tray: "Marker 基因", defaults: "默认", clear: "清空",
+    sec: { markers: "细胞类型 marker（师兄的表）", states: "肿瘤状态、分裂", specific: "他结果里最特异的基因" },
+    loading: (s) => `正在加载 ${s}…`, loadErr: (s) => `${s} 的数据没加载出来。`,
+    notesH: "数据怎么来的",
+    notes: [
+      "方法：师兄原来的 ClusterMap 结果（Otsu 核掩膜，半径 40），以及我们在同一批读数上的 4 种：ClusterMap linsize（交付版）、ComSeg、在全轮合并图上跑的 Cellpose TissueNet / cpsam v2 外扩 4 µm。只用掩膜的两个 Cellpose 版本已放弃：它们只收进 27–81% 的读数。",
+      "注释：每种方法都走师兄的单样本流程，用他 atlas_v01 里给该样本的参数（2,000 个高变基因，PCA 1:30，Louvain；k 和分辨率按他每个样本挑的）。在他自己的数据上重跑，cluster 逐个细胞和他一致。",
+      "标签：原始结果用他 atlas_manual_v02 的标签；其他方法的每个 cluster 根据 marker、读数、以及它的读数落在他哪些细胞里来标，按他的习惯取舍（在另外 3 个样本上盲测：88–97% 的细胞和他的标签属于同一大类）。",
+      "大类：肿瘤（Malig.cand、AC / OPC / NPC / ECM-like）、正常胶质（Astrocytes、OPC）、少突（OLG、OLG_like）、髓系（TAM、Microglia）、血管、淋巴和其他免疫（T、浆细胞、肥大细胞）、混合（他的 *-mixed 标签）、低质量（Malig.cand.low、unresolved）。",
+      "表达：每个细胞总读数归一到 10,000 再取 log(x + 1)；点的颜色按每个基因在图中各行的最大值缩放。",
+      "按读数公平比较（第一眼看原始结果最干净之后加的）：原始结果的细胞最大，中位读数是我们方法的 1.2–1.9 倍；但按每条读数算，它的非肿瘤细胞里外来 marker 的 RNA 最多：8 个样本 × 各大类共 30 行，ComSeg 比原始低的有 29 行，非肿瘤类 24 行全部更低（平均是原始的 0.80 倍）；linsize 和原始接近。"
+    ]
+  }
+};
+const FAM_ZH = { tumour: "肿瘤", glia: "正常胶质", oligo: "少突", myeloid: "髓系", vascular: "血管", neuron: "神经元", immune: "淋巴 / 其他免疫", mixed: "混合", low: "低质量 / 未定" };
+
+let lang = "en";
+try { const l = localStorage.getItem("gbmreview-lang"); if (l === "zh" || l === "en") lang = l; } catch (e) {}
+const L = () => TXT[lang];
+const state = { sample: "GBM005", arms: new Set(["orig", "linsize", "comseg", "cpm_tn_e4", "cpm_v2_e4"]), metric: "reads", fam: null, pinSub: null, subDp: "pool", umapMain: "own", umapSub: "joint", subGenes: "his", cluLay: "label", sel: {}, hlMain: null, hlSub: null, hlLabel: "", view: null, rsBase: "comseg", rsView: "sum", rsFam: "myeloid" };
+const cache = {};
+let D = null, OV = null, mainObj = null, subObj = null, spObj = null;
+const tip = document.getElementById("tip");
+
+// ---------------------------------------------------------------- data
+function bytes(b64) { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function u16(b64) { const u = bytes(b64); return new Uint16Array(u.buffer, 0, u.length >> 1); }
+function ix(b64, n) { const u = bytes(b64); return u.length === n ? u : new Uint16Array(u.buffer, 0, u.length >> 1); }
+function colMax(rows) { const m = new Float64Array(rows[0] ? rows[0].length : 0); for (const r of rows) r.forEach((x, j) => { if (x > m[j]) m[j] = x; }); return m; }
+function prep(d) {
+  d.gi = {}; d.genes.forEach((g, i) => { d.gi[g] = i; });
+  d.armKeys = d.arms.map(a => a.key);
+  d.fi = {}; d.families.forEach((f, i) => { d.fi[f.key] = i; });
+  const jm = d.joint.main;
+  jm.X = u16(jm.umap.x); jm.Y = u16(jm.umap.y); jm.n = jm.X.length; jm.A = ix(jm.arm, jm.n); jm.F = ix(jm.family, jm.n); jm.Lb = ix(jm.label, jm.n);
+  jm.gmax = colMax(jm.mean);
+  if (jm.own) { jm.OX = u16(jm.own.x); jm.OY = u16(jm.own.y); }
+  if (jm.eq) jm.eq.gmax = colMax(jm.eq.mean);
+  for (const [f, j] of Object.entries(d.joint.sub || {})) {
+    j.X = u16(j.umap.x); j.Y = u16(j.umap.y); j.n = j.X.length; j.A = ix(j.arm, j.n); j.C = ix(j.cluster, j.n); j.Lb = ix(j.label, j.n);
+    if (j.own) { j.OX = u16(j.own.x); j.OY = u16(j.own.y); }
+    j.gmax = colMax(j.mean);
+  }
+  for (const s of Object.values(d.spatial.arms)) { s.X = u16(s.x); s.Y = u16(s.y); s.n = s.X.length; s.F = ix(s.family, s.n); s.Lb = ix(s.label, s.n); }
+  return d;
+}
+function getJSON(id, url) {
+  const emb = document.getElementById(id);
+  if (emb) return Promise.resolve().then(() => JSON.parse(emb.textContent));
+  return fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function load(s) {
+  if (!cache[s]) cache[s] = getJSON(`data-${s}`, `data/${s}.json`).then(prep);
+  cache[s].catch(() => { delete cache[s]; });
+  return cache[s];
+}
+
+// ---------------------------------------------------------------- helpers
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function resolveVars(html) { const cs = getComputedStyle(document.documentElement), memo = {};
+  return html.replace(/var\((--[a-z0-9-]+)\)/g, (m, n) => (memo[n] = memo[n] || cs.getPropertyValue(n).trim())); }
+function hexRgb(h) { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+let RAMP = null;
+function ramp(v) { v = Math.max(0, Math.min(1, v)); const [a, b, t] = v < 0.5 ? [RAMP[0], RAMP[1], v * 2] : [RAMP[1], RAMP[2], (v - 0.5) * 2];
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",")})`; }
+let ZRAMP = null;
+function zcol(z) { const v = (Math.max(-2.5, Math.min(2.5, z)) + 2.5) / 5; const [a, b, t] = v < 0.5 ? [ZRAMP[0], ZRAMP[1], v * 2] : [ZRAMP[1], ZRAMP[2], (v - 0.5) * 2];
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",")})`; }
+// per column: mean and SD of the values over the given rows (z-score per gene across the rows shown)
+function zstats(rows, ncol, get) { const mu = [], sd = [];
+  for (let j = 0; j < ncol; j++) { let s = 0, q = 0; for (const r of rows) { const v = get(r, j); s += v; q += v * v; } const n = Math.max(1, rows.length), m = s / n;
+    mu.push(m); sd.push(Math.sqrt(Math.max(0, q / n - m * m))); } return { mu, sd }; }
+function zOf(v, zs, j) { return zs.sd[j] > 1e-9 ? (v - zs.mu[j]) / zs.sd[j] : 0; }
+function dpLegend() { const t = L();
+  const sizes = [10, 50, 100].map(p => { const r = 0.6 + 5.4 * Math.sqrt(p / 100); return `<span class="it"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="${r.toFixed(2)}" fill="var(--ink2)"></circle></svg>${p}%</span>`; }).join("");
+  return `<div class="legend dpleg"><span class="it">${esc(t.zLab)}</span><span class="it"><span class="m">−2.5</span><span class="zbar"></span><span class="m">+2.5</span></span><span class="it">${esc(t.sizeLab)}</span>${sizes}</div>`; }
+const ARM_SHORT = { orig: "original R40", linsize: "linsize", comseg: "ComSeg", cpm_tn_e4: "TissueNet +4µm", cpm_v2_e4: "cpsam v2 +4µm" };
+const showA = a => state.arms.has(a);
+function famName(key) { if (lang === "zh") return FAM_ZH[key] || key; const f = D && D.families.find(x => x.key === key); return f ? f.name : key; }
+function famColor(i) { return D.families[i] ? D.families[i].color : "#c3c2b7"; }
+function armShort(key) { const a = D.arms.find(x => x.key === key); return a ? a.short : key; }
+function showTip(e, html) { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14; if (x + w > window.innerWidth - 8) x = e.clientX - w - 14; if (y + h > window.innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px"; }
+function hideTip() { tip.hidden = true; }
+function segButtons(el, items, current, onPick) {
+  el.innerHTML = "";
+  for (const [key, html] of items) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = html;
+    b.setAttribute("aria-pressed", String(key === current)); b.addEventListener("click", () => onPick(key)); el.appendChild(b); }
+}
+function mixText(mix) { return Object.entries(mix || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${esc(k)} ${(100 * v).toFixed(0)}%`).join(" · "); }
+
+// ---------------------------------------------------------------- 1. overview
+function renderOverview() {
+  const t = L(), host = document.getElementById("ovTable");
+  segButtons(document.getElementById("metricSeg"), Object.entries(t.metrics).map(([k, v]) => [k, esc(v)]), state.metric, k => { state.metric = k; renderOverview(); });
+  if (!OV) { host.innerHTML = `<div class="status">…</div>`; return; }
+  const arms = ["orig", "linsize", "comseg", "cpm_tn_e4", "cpm_v2_e4"].filter(showA), shortN = { orig: "original R40", linsize: "linsize", comseg: "ComSeg", cpm_tn_e4: "TissueNet +4µm", cpm_v2_e4: "cpsam v2 +4µm" };
+  const val = (o) => state.metric === "reads" ? o.reads_in_cells : state.metric === "median" ? o.median_reads : state.metric === "cells" ? o.cells
+    : state.metric === "foreign" ? (o.foreign_nontumour == null ? NaN : 100 * o.foreign_nontumour) : 100 * ((o.family_share || {}).low || 0);
+  const unit = state.metric === "low" || state.metric === "foreign" ? "%" : "";
+  const lowBest = state.metric === "low" || state.metric === "foreign";
+  let max = 0; for (const s of SAMPLES) if (OV[s]) for (const a of arms) if (OV[s][a] && isFinite(val(OV[s][a]))) max = Math.max(max, val(OV[s][a]));
+  let h = `<table class="ov"><thead><tr><th>${esc(t.sample)}</th>${arms.map(a => `<th>${esc(shortN[a])}</th>`).join("")}</tr></thead><tbody>`;
+  for (const s of SAMPLES) {
+    if (!OV[s]) continue;
+    h += `<tr class="${s === state.sample ? "cur" : ""}"><td class="sample" data-s="${s}">${s}${NORMAL.has(s) ? ` <span class="lab">${esc(t.normal)}</span>` : ""}</td>`;
+    const vs = arms.map(a => OV[s][a] ? val(OV[s][a]) : NaN), fin = vs.filter(isFinite), best = lowBest && fin.length ? Math.min(...fin) : NaN;
+    arms.forEach((a, j) => {
+      const v = vs[j]; if (!isFinite(v)) { h += "<td>–</td>"; return; }
+      const w = max ? Math.round(46 * v / max) : 0;
+      const txt = state.metric === "cells" || state.metric === "median" || state.metric === "reads" ? fmt(v) : `${v.toFixed(state.metric === "foreign" ? 2 : 0)}${unit}`;
+      h += `<td${v === best ? ' class="best"' : ""}>${txt}<span class="bar-in" style="width:${w}px"></span></td>`;
+    });
+    h += "</tr>";
+  }
+  host.innerHTML = resolveVars(h + "</tbody></table>");
+  host.querySelectorAll("td.sample").forEach(td => td.addEventListener("click", () => { state.sample = td.dataset.s; go(); document.getElementById("p2").scrollIntoView({ behavior: "smooth", block: "start" }); }));
+}
+
+// ---------------------------------------------------------------- marker tray
+function sectionOrder(level) { return level === "sub" || level === "clu" ? ["markers", "states"] : level === "main" ? ["markers", "specific", "states"] : ["states", "markers", "specific"]; }
+function selSet(level) { if (!state.sel[level]) state.sel[level] = new Set(level === "sub" || level === "clu" ? D.groups.filter(g => g.section !== "specific").map(g => g.id) : (D.defaults[level] || D.defaults.main)); return state.sel[level]; }
+function shownGroups(level) { const sel = selSet(level), order = sectionOrder(level);
+  return D.groups.filter(g => sel.has(g.id)).sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section) || D.groups.indexOf(a) - D.groups.indexOf(b)); }
+function renderTray(hostId, level, onChange) {
+  const t = L(), tray = document.getElementById(hostId), sel = selSet(level);
+  tray.innerHTML = `<div class="row-ctl"><span class="lab">${esc(t.tray)}</span><button class="small-btn" type="button" data-a="def">${esc(t.defaults)}</button><button class="small-btn" type="button" data-a="clr">${esc(t.clear)}</button></div>`;
+  for (const sec of sectionOrder(level)) {
+    const gs = D.groups.filter(g => g.section === sec); if (!gs.length) continue;
+    const row = document.createElement("div"); row.className = "tray-sec";
+    row.innerHTML = `<span class="lab">${esc(t.sec[sec])}</span>`;
+    const chips = document.createElement("div"); chips.className = "chips";
+    for (const g of gs) { const b = document.createElement("button"); b.type = "button"; b.title = g.genes.join(" ");
+      b.setAttribute("aria-pressed", String(sel.has(g.id)));
+      b.innerHTML = `<span class="dot" style="background:${LINEAGE_COL[g.lineage] || "#9aa3a8"}"></span>${esc(g.label)}<span class="n">${g.genes.length}</span>`;
+      b.addEventListener("click", () => { if (sel.has(g.id)) sel.delete(g.id); else sel.add(g.id); renderTray(hostId, level, onChange); onChange(); });
+      chips.appendChild(b); }
+    row.appendChild(chips); tray.appendChild(row);
+  }
+  tray.querySelector('[data-a="def"]').addEventListener("click", () => { state.sel[level] = null; renderTray(hostId, level, onChange); onChange(); });
+  tray.querySelector('[data-a="clr"]').addEventListener("click", () => { state.sel[level] = new Set(); renderTray(hostId, level, onChange); onChange(); });
+}
+
+// ---------------------------------------------------------------- UMAP grid, one panel per method
+// mode "own": each method's own UMAP from the labmate's pipeline (J.OX / J.OY, box per method; the original = his UMAP);
+// mode "joint": one embedding of all methods (J.X / J.Y), the other methods' cells grey behind
+function umapGrid(host, J, arms, colourOf, groupOf, getHL, setHL, tipOf, labelOf, mode) {
+  host.innerHTML = "";
+  const own = mode === "own" && J.OX;
+  const panels = [];
+  for (const arm of arms) {
+    const ai = D.armKeys.indexOf(arm);
+    const cell = document.createElement("div"); cell.className = "cell";
+    const mine = []; for (let i = 0; i < J.n; i++) if (J.A[i] === ai) mine.push(i);
+    cell.innerHTML = `<div class="name">${esc(armShort(arm))} <span>${fmt(mine.length)}</span></div>`;
+    const box = document.createElement("div"); box.className = "sq"; const cv = document.createElement("canvas"); box.appendChild(cv); cell.appendChild(box); host.appendChild(cell);
+    let W = 0, bg = null, PX = null, PY = null, med = null;
+    const layout = () => {
+      W = box.clientWidth || 200; const dpr = window.devicePixelRatio || 1; cv.width = Math.round(W * dpr); cv.height = Math.round(W * dpr);
+      const [x0, x1, y0, y1] = own ? (J.own.box[arm] || [0, 1, 0, 1]) : J.umap.box, dx = x1 - x0 || 1, dy = y1 - y0 || 1, pad = 8;
+      const s = Math.min((W - 2 * pad) / dx, (W - 2 * pad) / dy), ox = (W - dx * s) / 2, oy = (W - dy * s) / 2;
+      const XS = own ? J.OX : J.X, YS = own ? J.OY : J.Y;
+      PX = new Float32Array(J.n); PY = new Float32Array(J.n); med = null;
+      const idx = own ? mine : Array.from({ length: J.n }, (_, i) => i);
+      for (const i of idx) { PX[i] = ox + XS[i] / 65535 * dx * s; PY[i] = W - (oy + YS[i] / 65535 * dy * s); }
+      bg = document.createElement("canvas"); bg.width = cv.width; bg.height = cv.height; const b = bg.getContext("2d"); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+      b.fillStyle = css("--surface"); b.fillRect(0, 0, W, W);
+      if (!own) { b.fillStyle = css("--dim"); for (let i = 0; i < J.n; i++) if (J.A[i] !== ai) b.fillRect(PX[i] - 0.45, PY[i] - 0.45, 0.9, 0.9); }
+    };
+    const draw = () => {
+      if (!bg || box.clientWidth !== W) layout();
+      const ctx = cv.getContext("2d"), dpr = cv.width / W; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const hl = getHL(), dimC = css("--dim"), sz = mine.length > 9000 ? 1.0 : mine.length > 4000 ? 1.3 : 1.7, buckets = new Map();
+      for (const i of mine) { const c = hl !== null && groupOf(i) !== hl.g ? "__dim" : colourOf(i); let q = buckets.get(c); if (!q) { q = []; buckets.set(c, q); } q.push(i); }
+      const order = [...buckets.entries()].sort((a, b) => (a[0] === "__dim" ? -1 : b[0] === "__dim" ? 1 : b[1].length - a[1].length));
+      for (const [c, idx] of order) { ctx.fillStyle = c === "__dim" ? dimC : c; const s = c === "__dim" ? sz : (hl !== null ? sz + 0.4 : sz), h = s / 2;
+        for (const i of idx) ctx.fillRect(PX[i] - h, PY[i] - h, s, s); }
+      if (labelOf) {
+        if (!med) { const src = own ? mine : Array.from({ length: J.n }, (_, i) => i), groupsN = new Map();
+          for (const i of src) { const g = groupOf(i); let e = groupsN.get(g); if (!e) { e = { x: [], y: [] }; groupsN.set(g, e); } e.x.push(PX[i]); e.y.push(PY[i]); }
+          const m_ = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; }; med = [...groupsN.entries()].map(([g, e]) => ({ g, x: m_(e.x), y: m_(e.y), n: e.x.length, of: src.length })); }
+        ctx.font = `500 10px ${css("--f-mono")}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = 3;
+        ctx.strokeStyle = css("--surface"); ctx.fillStyle = css("--ink");
+        for (const p of med) { if (p.n / p.of < 0.015 || (hl !== null && p.g !== hl.g)) continue; const lab = labelOf(p.g); ctx.strokeText(lab, p.x, p.y); ctx.fillText(lab, p.x, p.y); }
+      }
+      cell.classList.toggle("on", !!(hl && hl.arm === arm));
+    };
+    cv.addEventListener("pointermove", e => { if (!PX) return; const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+      let best = -1, bd = 49; for (const i of mine) { const dx = PX[i] - px, dy = PY[i] - py, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i; } }
+      if (best < 0) { setHL(null); hideTip(); return; } setHL({ g: groupOf(best), arm }); showTip(e, tipOf(groupOf(best), arm, best)); });
+    cv.addEventListener("pointerleave", () => { setHL(null); hideTip(); });
+    new ResizeObserver(() => { if (box.clientWidth && box.clientWidth !== W) draw(); }).observe(box);
+    panels.push({ arm, draw });
+  }
+  return panels;
+}
+
+// ---------------------------------------------------------------- grouped dot plot (rows = group x method)
+const CW = 17, RH = 17, GG = 9;
+function dotR(p) { return p <= 0 ? 0 : 0.8 + 5.2 * Math.sqrt(p / 100); }
+function textW(s, px) { return s.length * px * 0.6 + 4; }
+function groupedDotplot(host, J, arms, level, groupOfRow, groupLabel, groupColor, setHL, tipRow, src) {
+  const t = L(), groups = shownGroups(level);
+  const SM = src ? src.mean : J.mean, SP = src ? src.pct : J.pct, nOf = r => (src ? src.n[r.ri] : r.n);
+  if (!groups.length) { host.innerHTML = `<div class="status">${esc(t.noGenes)}</div>`; return { band() {} }; }
+  const cols = [], spans = []; let x = 0;
+  for (const g of groups) { const x0 = x; for (const gene of g.genes) { cols.push({ gene, gi: D.gi[gene], g, x: x + CW / 2 }); x += CW; } spans.push({ g, x0, x1: x }); x += GG; }
+  const plotW = x - GG, labW = 300, tierEnd = [];
+  for (const sp of spans) { const w = textW(sp.g.label, 11), c = (sp.x0 + sp.x1) / 2; sp.l0 = c - w / 2; sp.l1 = c + w / 2;
+    let k = 0; while (tierEnd[k] !== undefined && tierEnd[k] > sp.l0 - 4) k++; tierEnd[k] = sp.l1; sp.tier = k; }
+  const groupH = Math.max(1, tierEnd.length) * 14 + 8, geneH = Math.max(...cols.map(c => textW(c.gene, 10.5))) + 4, top = groupH + geneH;
+  const leftO = Math.max(0, -Math.min(...spans.map(s => s.l0))), rightO = Math.max(0, Math.max(...spans.map(s => s.l1)) - plotW), X0 = labW + leftO;
+  const shown = new Set(arms), rows = [];
+  J.rows.forEach((r, ri) => { if (shown.has(r.arm)) rows.push({ ...r, ri, g: groupOfRow(r) }); });
+  const GAPR = 7, rowY = [], gSpan = new Map(); let y = top;
+  rows.forEach((r, k) => { if (k > 0 && r.g !== rows[k - 1].g) y += GAPR; rowY.push(y); const sp = gSpan.get(r.g) || { y0: y, y1: y + RH }; sp.y1 = y + RH; gSpan.set(r.g, sp); y += RH; });
+  const W = X0 + plotW + rightO + 8, H = y + 6, gmax = src ? src.gmax : J.gmax;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">`;
+  s += `<rect class="gband" x="0" y="0" width="${W}" height="0" fill="var(--band)" visibility="hidden"></rect><rect class="rband" x="0" y="0" width="${labW - 2}" height="${RH}" fill="var(--band)" visibility="hidden"></rect>`;
+  for (const sp of spans) { const c = LINEAGE_COL[sp.g.lineage] || "var(--ink2)";
+    s += `<text x="${X0 + (sp.x0 + sp.x1) / 2}" y="${groupH - 10 - sp.tier * 14}" text-anchor="middle" font-size="11" font-weight="600" fill="${c}">${esc(sp.g.label)}</text>`;
+    s += `<line x1="${X0 + sp.x0 + 2}" x2="${X0 + sp.x1 - 2}" y1="${groupH - 4}" y2="${groupH - 4}" stroke="${c}" stroke-width="1.2"></line>`; }
+  for (const c of cols) s += `<text transform="translate(${X0 + c.x + 3.5},${top - 4}) rotate(-90)" font-size="10.5" font-family="IBM Plex Mono, ui-monospace, monospace" fill="var(--ink)">${esc(c.gene)}</text>`;
+  rows.forEach((r, k) => {
+    const cy = rowY[k] + RH / 2, first = k === 0 || r.g !== rows[k - 1].g, few = nOf(r) < 20;
+    if (first) { const sp = gSpan.get(r.g); if (k > 0) s += `<line x1="0" x2="${W}" y1="${sp.y0 - GAPR / 2}" y2="${sp.y0 - GAPR / 2}" stroke="var(--line)" stroke-width="1"></line>`;
+      s += `<rect x="3" y="${cy - 5}" width="10" height="10" rx="2" fill="${groupColor(r.g)}"></rect><text x="18" y="${cy + 4}" font-size="12" font-weight="600" fill="var(--ink)">${esc(groupLabel(r.g))}</text>`; }
+    s += `<text x="150" y="${cy + 4}" font-size="11.5" fill="${few ? "var(--muted)" : "var(--ink2)"}">${esc(armShort(r.arm))}</text>`;
+    s += `<text x="${labW - 8}" y="${cy + 4}" font-size="11" text-anchor="end" fill="${few ? "var(--muted)" : "var(--ink2)"}" style="font-variant-numeric:tabular-nums">${(r.share * 100).toFixed(1)}%</text>`;
+    if (nOf(r) === 0) return;
+    const mrow = SM[r.ri], prow = SP[r.ri];
+    for (const c of cols) { const p = prow[c.gi], rr = dotR(p); if (rr <= 0) continue; const mx = gmax[c.gi], val = mx > 0 ? mrow[c.gi] / mx : 0;
+      s += `<circle cx="${X0 + c.x}" cy="${cy}" r="${rr.toFixed(2)}" fill="${ramp(val)}"${few ? ' fill-opacity="0.35"' : ""}></circle>`; }
+  });
+  host.innerHTML = resolveVars(s + "</svg>");
+  const svg = host.querySelector("svg"), gband = svg.querySelector(".gband"), rband = svg.querySelector(".rband");
+  svg.addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top, k = rowY.findIndex(y0 => py >= y0 && py < y0 + RH);
+    if (k < 0) { setHL(null); hideTip(); return; }
+    const r = rows[k]; setHL({ g: r.g, arm: r.arm });
+    if (px < X0) { showTip(e, tipRow(r)); return; }
+    const c = cols.find(c => Math.abs(X0 + c.x - px) <= CW / 2); if (!c) { hideTip(); return; }
+    const mx = gmax[c.gi], m = SM[r.ri][c.gi], p = SP[r.ri][c.gi];
+    showTip(e, `<div><span class="g">${esc(c.gene)}</span> · ${esc(groupLabel(r.g))} · <b>${esc(armShort(r.arm))}</b> (${fmt(nOf(r))} ${esc(t.cells)})</div>
+      <div>${esc(t.mean)} log(CP10k+1) ${m.toFixed(2)} · ${esc(t.scaled)} ${(mx > 0 ? m / mx : 0).toFixed(2)}</div><div>${esc(t.pct)} ${p.toFixed(1)}%</div>`);
+  });
+  svg.addEventListener("pointerleave", () => { setHL(null); hideTip(); });
+  return { band(g, arm) {
+    if (g === null || !gSpan.has(g)) { gband.setAttribute("visibility", "hidden"); rband.setAttribute("visibility", "hidden"); return; }
+    const sp = gSpan.get(g); gband.setAttribute("y", sp.y0); gband.setAttribute("height", sp.y1 - sp.y0); gband.setAttribute("visibility", "visible");
+    const k = rows.findIndex(r => r.g === g && r.arm === arm); if (k >= 0) { rband.setAttribute("y", rowY[k]); rband.setAttribute("visibility", "visible"); } else rband.setAttribute("visibility", "hidden"); } };
+}
+
+// ---------------------------------------------------------------- 2. main types (UMAP + family composition; no dot plot: the methods agree here)
+function renderMain() {
+  const t = L(), J = D.joint.main, arms = D.armKeys.filter(showA);
+  document.getElementById("famLegend").innerHTML = D.families.map(f => `<span class="it"><span class="sw" style="background:${f.color}"></span>${esc(famName(f.key))}</span>`).join("");
+  const setHL = h => { const same = (h === null && state.hlMain === null) || (h && state.hlMain && h.g === state.hlMain.g && h.arm === state.hlMain.arm);
+    if (same || !mainObj) return; state.hlMain = h; mainObj.panels.forEach(p => p.draw()); };
+  const rowsFor = g => J.rows.filter(r => D.fi[r.family] === g);
+  const tipOf = (g, arm, i) => { const f = D.families[g]; const rr = rowsFor(g);
+    let h = `<div><b>${esc(famName(f.key))}</b></div><div class="m">${esc(t.ofCells)}</div><div>` + rr.map(r => `${r.arm === arm ? "<b>" : ""}${esc(armShort(r.arm))} ${(100 * r.share).toFixed(1)}%${r.arm === arm ? "</b>" : ""}`).join(" · ") + "</div>";
+    const me = rr.find(r => r.arm === arm); if (me) h += `<div class="m" style="margin-top:3px">${esc(t.mix)} (${esc(armShort(arm))})</div><div>${mixText(me.mix)}</div>`;
+    if (i !== undefined) h += `<div class="m">${lang === "en" ? "this cell" : "这个细胞"}: <span class="g">${esc(D.labels[J.Lb[i]].name)}</span></div>`;
+    return h; };
+  state.hlMain = null;
+  document.getElementById("umapRow2").hidden = !J.own;
+  segButtons(document.getElementById("umapSeg2"), Object.entries(t.umapModes).map(([k, v]) => [k, esc(v)]), state.umapMain, k => { if (k !== state.umapMain) { state.umapMain = k; renderMain(); } });
+  const panels = umapGrid(document.getElementById("mainGrid"), J, arms, i => famColor(J.F[i]), i => J.F[i], () => state.hlMain, setHL, tipOf, null, J.own ? state.umapMain : "joint");
+  mainObj = { panels }; panels.forEach(p => p.draw());
+  renderClusters(setHL);
+  // family composition of each method's cells
+  let h = `<h3>${esc(t.compH)}</h3>`;
+  for (const a of arms) {
+    const fs = (D.overview[a] || {}).family_share || {};
+    h += `<div class="comp-row"><span class="comp-name">${esc(armShort(a))}</span><div class="comp-bar">` +
+      D.families.map(f => { const v = 100 * (fs[f.key] || 0); if (v <= 0) return "";
+        return `<span style="width:${v.toFixed(2)}%;background:${f.color}" title="${esc(famName(f.key))} ${v.toFixed(1)}%">${v >= 7 ? v.toFixed(0) + "%" : ""}</span>`; }).join("") + "</div></div>";
+  }
+  document.getElementById("mainComp").innerHTML = h;
+  renderPurity();
+}
+
+// ---------------------------------------------------------------- 2b. each method's clusters x the labmate's marker table
+// rows: every cluster of every method (his pipeline, his settings; orig = his clusters + labels), grouped by label (all
+// methods together) or by method; columns: his annotation_markers.csv groups (tray "clu"); colour = mean scaled per gene
+// from its lowest to its highest row over all methods; size = % of cells with a read (not drawn under 2%)
+function renderClusters(setHL) {
+  const t = L(), host = document.getElementById("cluDp"), C = D.clusters;
+  document.getElementById("cluBlock").hidden = !C;
+  if (!C) return;
+  segButtons(document.getElementById("cluLaySeg"), Object.entries(t.cluLays).map(([k, v]) => [k, esc(v)]), state.cluLay, k => { if (k !== state.cluLay) { state.cluLay = k; renderClusters(setHL); } });
+  renderTray("cluTray", "clu", () => renderClusters(setHL));
+  const groups = shownGroups("clu");
+  if (!groups.length) { host.innerHTML = `<div class="status">${esc(t.noGenes)}</div>`; return; }
+  const cols = [], spans = []; let x = 0;
+  for (const g of groups) { const x0 = x; for (const gene of g.genes) { if (D.gi[gene] === undefined) continue; cols.push({ gene, gi: D.gi[gene], grp: g.label, x: x + CW / 2 }); x += CW; }
+    if (x > x0) spans.push({ label: g.label, color: LINEAGE_COL[g.lineage] || "var(--ink2)", x0, x1: x }); x += GG; }
+  const famOf = l => (D.labels.find(z => z.name === l) || {}).family || "low";
+  const labOrder = []; for (const f of D.families) for (const l of f.labels) labOrder.push(l);
+  const li = l => { const k = labOrder.indexOf(l); return k < 0 ? 999 : k; };
+  const rows = [];
+  const arms = D.armKeys.filter(a => C[a] && showA(a));
+  if (state.cluLay === "arm") {
+    for (const a of arms) { const c = C[a]; c.ids.map((id, i) => i).sort((p, q) => li(c.label[p]) - li(c.label[q]) || c.n[q] - c.n[p])
+      .forEach(i => rows.push({ grp: a, arm: a, i, label: c.label[i] })); }
+  } else {
+    for (const l of [...labOrder, "__other"]) for (const a of arms) { const c = C[a];
+      c.ids.map((id, i) => i).filter(i => (l === "__other" ? li(c.label[i]) === 999 : c.label[i] === l)).sort((p, q) => c.n[q] - c.n[p])
+        .forEach(i => rows.push({ grp: c.label[i], arm: a, i, label: c.label[i] })); }
+  }
+  if (!rows.length) { host.innerHTML = ""; return; }
+  const val = (r, col) => C[r.arm].mean[r.i][col.gi], pc = (r, col) => C[r.arm].pct[r.i][col.gi], nOf = r => C[r.arm].n[r.i];
+  const scaleRows = rows.filter(r => nOf(r) >= 20);
+  const zs = zstats(scaleRows.length ? scaleRows : rows, cols.length, (r, j) => val(r, cols[j]));
+  const plotW = x - GG, labW = 360, geneH = Math.max(...cols.map(c => textW(c.gene, 10.5))) + 4, groupH = 22, top = groupH + geneH, X0 = labW;
+  const GAPR = 8, rowY = []; let y = top;
+  rows.forEach((r, k) => { if (k > 0 && r.grp !== rows[k - 1].grp) y += GAPR; rowY.push(y); y += RH; });
+  const W = X0 + plotW + 12, H = y + 6;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">`;
+  s += `<rect class="rband" x="0" y="0" width="${W}" height="${RH}" fill="var(--band)" visibility="hidden"></rect>`;
+  for (const sp of spans) {
+    s += `<text x="${X0 + (sp.x0 + sp.x1) / 2}" y="${groupH - 9}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${sp.color}">${esc(sp.label)}</text>`;
+    s += `<line x1="${X0 + sp.x0 + 2}" x2="${X0 + sp.x1 - 2}" y1="${groupH - 4}" y2="${groupH - 4}" stroke="${sp.color}" stroke-width="1.4"></line>`;
+    s += `<rect x="${X0 + sp.x1 + GG / 2 - 0.5}" y="${top}" width="1" height="${H - top - 6}" fill="var(--line)"></rect>`; }
+  for (const c of cols) s += `<text transform="translate(${X0 + c.x + 3.5},${top - 4}) rotate(-90)" font-size="10.5" font-family="IBM Plex Mono, ui-monospace, monospace" fill="var(--ink)">${esc(c.gene)}</text>`;
+  rows.forEach((r, k) => {
+    const cy = rowY[k] + RH / 2, first = k === 0 || r.grp !== rows[k - 1].grp, n = nOf(r), few = n < 20, c = C[r.arm], fc = famColor(D.fi[famOf(r.label)]);
+    if (first && k > 0) s += `<line x1="0" x2="${W}" y1="${rowY[k] - GAPR / 2}" y2="${rowY[k] - GAPR / 2}" stroke="var(--line)" stroke-width="1"></line>`;
+    if (state.cluLay === "arm") {
+      if (first) s += `<text x="4" y="${cy + 4}" font-size="12" font-weight="600" fill="var(--ink)">${esc(armShort(r.arm))}</text>`;
+      s += `<rect x="128" y="${cy - 5}" width="10" height="10" rx="2" fill="${fc}"></rect><text x="143" y="${cy + 4}" font-size="11.5" fill="${few ? "var(--muted)" : "var(--ink)"}">${esc(r.label)}</text>`;
+    } else {
+      if (first) s += `<rect x="3" y="${cy - 5}" width="10" height="10" rx="2" fill="${fc}"></rect><text x="18" y="${cy + 4}" font-size="12" font-weight="600" fill="var(--ink)">${esc(r.label)}</text>`;
+      s += `<text x="143" y="${cy + 4}" font-size="11.5" fill="${few ? "var(--muted)" : "var(--ink2)"}">${esc(armShort(r.arm))}</text>`;
+    }
+    s += `<text x="262" y="${cy + 4}" font-size="11" font-family="IBM Plex Mono, ui-monospace, monospace" fill="var(--muted)">c${esc(c.ids[r.i])}</text>`;
+    s += `<text x="${labW - 8}" y="${cy + 4}" font-size="11" text-anchor="end" fill="var(--muted)" style="font-variant-numeric:tabular-nums">${fmt(n)}</text>`;
+    cols.forEach((col, j) => { const p = pc(r, col); if (p < 2) return; const rr = 0.6 + 5.4 * Math.sqrt(p / 100), z = zOf(val(r, col), zs, j);
+      s += `<circle cx="${X0 + col.x}" cy="${cy}" r="${rr.toFixed(2)}" fill="${zcol(z)}"${few ? ' fill-opacity="0.35"' : ""}></circle>`; });
+  });
+  host.innerHTML = resolveVars(s + "</svg>");
+  document.getElementById("cluLeg").innerHTML = resolveVars(dpLegend());
+  const svg = host.querySelector("svg"), rband = svg.querySelector(".rband");
+  svg.addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top, k = rowY.findIndex(y0 => py >= y0 && py < y0 + RH);
+    if (k < 0) { rband.setAttribute("visibility", "hidden"); setHL(null); hideTip(); return; }
+    const r = rows[k], c = C[r.arm]; rband.setAttribute("y", rowY[k]); rband.setAttribute("visibility", "visible");
+    setHL({ g: D.fi[famOf(r.label)], arm: r.arm });
+    const head = `<div><b>${esc(armShort(r.arm))}</b> · <span class="g">c${esc(c.ids[r.i])}</span> · ${esc(r.label)}</div><div class="m">${fmt(c.n[r.i])} ${esc(t.cells)} · ${esc(t.medReads)} ${fmt(c.med_reads[r.i])}</div>`;
+    if (px < X0) { showTip(e, head); return; }
+    const col = cols.find(z => Math.abs(X0 + z.x - px) <= CW / 2); if (!col) { hideTip(); return; }
+    showTip(e, head + `<div style="margin-top:3px"><span class="g">${esc(col.gene)}</span> <span class="m">(${esc(col.grp)})</span></div><div>${esc(t.mean)} log(CP10k+1) ${val(r, col).toFixed(2)} · z ${zOf(val(r, col), zs, cols.indexOf(col)).toFixed(2)} · ${esc(t.pct)} ${pc(r, col).toFixed(1)}%</div>`);
+  });
+  svg.addEventListener("pointerleave", () => { rband.setAttribute("visibility", "hidden"); setHL(null); hideTip(); });
+}
+
+// other-type marker reads per family x method (depth-fair; viewer_add_purity.py)
+function renderPurity() {
+  const t = L(), host = document.getElementById("purity"), P = D.purity;
+  if (!P || !P.length) { host.innerHTML = ""; host.hidden = true; return; }
+  host.hidden = false;
+  const arms = D.armKeys.filter(showA), fams = ["tumour", "glia", "myeloid", "vascular", "oligo"].filter(f => P.some(p => p.family === f));
+  const get = (f, a) => P.find(p => p.family === f && p.arm === a);
+  const oth = p => 100 * Object.entries(p.lin).filter(([L]) => L !== p.own).reduce((s, [, v]) => s + v, 0) / Math.max(1, p.reads);
+  let h = `<h3>${esc(t.purH)}</h3><div class="tbl-wrap"><table class="ov"><thead><tr><th>${esc(t.type)}</th>${arms.map(a => `<th>${esc(armShort(a))}</th>`).join("")}</tr></thead><tbody>`;
+  for (const f of fams) {
+    const vs = arms.map(a => { const p = get(f, a); return p ? oth(p) : NaN; }), fin = vs.filter(isFinite), best = fin.length ? Math.min(...fin) : NaN;
+    h += `<tr><td><span class="sw" style="display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:${famColor(D.fi[f])}"></span>${esc(famName(f))}</td>`;
+    arms.forEach((a, j) => { const p = get(f, a); if (!p) { h += "<td>–</td>"; return; }
+      const parts = Object.entries(p.lin).filter(([L]) => L !== p.own).map(([L, v]) => `${t.lin[L] || L} ${(100 * v / p.reads).toFixed(2)}%`).join(" · ");
+      const own = 100 * p.lin[p.own] / p.reads;
+      h += `<td${vs[j] === best ? ' class="best"' : ""} title="${esc(parts)} · ${fmt(p.cells)} ${esc(t.cells)}">${vs[j].toFixed(2)}%<span class="own">${esc(t.purOwn)} ${own.toFixed(2)}%</span></td>`; });
+    h += "</tr>";
+  }
+  const mk = Object.entries(D.purity_markers || {}).map(([L, gs]) => `${t.lin[L] || L}: ${gs.join(" ")}`).join("; ");
+  host.innerHTML = h + `</tbody></table></div><p class="note">${esc(t.purN(mk))}</p>`;
+}
+
+// ---------------------------------------------------------------- 3. inside one family: subcluster table + UMAP + dot plot
+let subCtl = null;   // current table handlers (the host listeners are attached once)
+function renderSub() {
+  const t = L(), fams = Object.keys(D.joint.sub);
+  if (!state.fam || !D.joint.sub[state.fam]) state.fam = fams.includes("myeloid") ? "myeloid" : fams[0];
+  segButtons(document.getElementById("famSeg"), fams.map(f => [f, esc(famName(f))]), state.fam, f => { if (f !== state.fam) { state.fam = f; state.pinSub = null; renderSub(); } });
+  const J = D.joint.sub[state.fam]; if (!J) return;
+  document.getElementById("subMeta").textContent = t.subMeta(fmt(J.per_arm), J.clusters.length);
+  const arms = D.armKeys.filter(a => J.arms.includes(a) && showA(a));
+  const eff = () => state.hlSub || state.pinSub || null;
+  const redraw = () => { if (!subObj) return; const e = eff(); subObj.panels.forEach(p => p.draw()); subObj.dp.band(e ? e.g : null, e ? e.arm : null); markRows(e ? e.g : null); };
+  const setHL = h => { const same = (h === null && state.hlSub === null) || (h && state.hlSub && h.g === state.hlSub.g && h.arm === state.hlSub.arm);
+    if (same) return; state.hlSub = h; redraw(); };
+  const tipOf = (g, arm, i) => { const cl = J.clusters[g], rr = J.rows.filter(r => r.c === g);
+    let h = `<div><span class="g">s${esc(cl.id)}</span> · ${fmt(cl.n)} ${esc(t.cells)}${cl.tag && cl.tag !== "normal" ? ` · <b>${esc(t.tags[cl.tag] || cl.tag)}</b>` : ""}</div>`;
+    if (cl.tag_why) h += `<div class="m">${esc(cl.tag_why)}</div>`;
+    h += `<div class="m">${esc(t.top10)}</div><div class="g">${(cl.top || cl.top10.map(g_ => ({ g: g_ }))).map(x => esc(x.g) + (x.pin !== undefined ? ` <span class="m">${x.pin.toFixed(0)}%</span>` : "")).join(" ")}</div>`;
+    h += `<div class="m" style="margin-top:3px">${esc(t.ofCells)}</div><div>` + rr.map(r => `${r.arm === arm ? "<b>" : ""}${esc(armShort(r.arm))} ${(100 * r.share).toFixed(1)}%${r.arm === arm ? "</b>" : ""}`).join(" · ") + "</div>";
+    const me = rr.find(r => r.arm === arm); if (me) h += `<div class="m" style="margin-top:3px">${esc(t.mix)}</div><div>${mixText(me.mix)}</div>`;
+    if (i !== undefined) h += `<div class="m">${lang === "en" ? "this cell" : "这个细胞"}: <span class="g">${esc(D.labels[J.Lb[i]].name)}</span></div>`;
+    return h; };
+  // ---- table: one row per subcluster, share of each method's cells, sorted by R40 minus the mean of the others
+  const share = J.clusters.map(() => ({}));
+  for (const r of J.rows) share[r.c][r.arm] = r.share;
+  const others = arms.filter(a => a !== "orig");
+  const hasDiff = arms.includes("orig") && others.length > 0;
+  const diff = c => hasDiff ? (share[c].orig || 0) - others.reduce((s, a) => s + (share[c][a] || 0), 0) / Math.max(1, others.length) : 0;
+  const order = J.clusters.map((_, c) => c).sort((a, b) => Math.abs(diff(b)) - Math.abs(diff(a)));
+  const smax = Math.max(0.0001, ...J.rows.map(r => r.share));
+  let h = `<h3>${esc(t.subTabH)}</h3><div class="tbl-wrap"><table class="ov sub"><thead><tr><th>${esc(t.cols.sub)}</th><th class="l">${esc(t.cols.tag)}</th>` +
+    arms.map(a => `<th>${esc(armShort(a))}</th>`).join("") + `<th>${esc(t.cols.diff)}</th><th class="l">${esc(t.cols.genes)}</th><th>${esc(t.cols.reads)}</th></tr></thead><tbody>`;
+  for (const c of order) {
+    const cl = J.clusters[c], d_ = 100 * diff(c), tg = cl.tag || "normal";
+    h += `<tr data-c="${c}"><td class="sid"><span class="sw" style="background:${PAL[c % PAL.length]}"></span>s${esc(cl.id)}</td>` +
+      `<td class="l">${tg === "normal" ? '<span class="m">–</span>' : `<span class="tag t-${tg}" title="${esc(cl.tag_why || "")}">${esc(t.tags[tg] || tg)}${cl.tag_src === "manual" ? " ✓" : ""}</span>`}</td>`;
+    for (const a of arms) { const v = share[c][a] || 0, k = v / smax;
+      h += `<td class="heat" style="background:${ramp(0.08 + 0.75 * k)};color:${k > 0.55 ? "#ffffff" : "var(--ink)"}">${(100 * v).toFixed(0)}%</td>`; }
+    h += hasDiff ? `<td class="${d_ > 0 ? "pos" : "neg"}">${d_ > 0 ? "+" : ""}${d_.toFixed(0)}</td>` : "<td>–</td>";
+    h += `<td class="l g">${(cl.top || cl.top10.map(g_ => ({ g: g_ }))).slice(0, 5).map(x => `${esc(x.g)}${x.pin !== undefined ? `<span class="pin">${x.pin.toFixed(0)}</span>` : ""}`).join(" ")}</td>`;
+    h += `<td>${cl.med_reads !== undefined ? fmt(cl.med_reads) : "–"}</td></tr>`;
+  }
+  const host = document.getElementById("subTable");
+  host.innerHTML = resolveVars(h + `</tbody></table></div><p class="note">${esc(t.subTabN)}</p>`);
+  const markRows = g => { const tb = host.querySelector("tbody"); if (!tb || !tb.children) return;
+    for (const tr of tb.children) if (tr.getAttribute) tr.classList.toggle("on", String(g) === tr.getAttribute("data-c")); };
+  subCtl = { hover: c => setHL(c === null ? null : { g: c, arm: null }),
+             click: c => { state.pinSub = state.pinSub && state.pinSub.g === c ? null : { g: c, arm: null }; redraw(); } };
+  state.hlSub = null;
+  document.getElementById("umapRow3").hidden = !J.own;
+  segButtons(document.getElementById("umapSeg3"), Object.entries(t.umapModes).map(([k, v]) => [k, esc(v)]), state.umapSub, k => { if (k !== state.umapSub) { state.umapSub = k; renderSub(); } });
+  const panels = umapGrid(document.getElementById("subGrid"), J, arms, i => PAL[J.C[i] % PAL.length], i => J.C[i], eff, setHL, tipOf, g => "s" + J.clusters[g].id, J.own ? state.umapSub : "joint");
+  segButtons(document.getElementById("subDpSeg"), Object.entries(t.dpRows).map(([k, v]) => [k, esc(v)]), state.subDp, k => { if (k !== state.subDp) { state.subDp = k; renderSub(); } });
+  segButtons(document.getElementById("subGeneSeg"), Object.entries(t.geneModes).map(([k, v]) => [k, esc(v)]), state.subGenes, k => { if (k !== state.subGenes) { state.subGenes = k; renderSub(); } });
+  const dp = subDotplot(document.getElementById("subDp"), J, arms, order, state.subDp, setHL, (c, a) => tipOf(c, a), state.subGenes);
+  document.getElementById("subTray").hidden = state.subGenes !== "his";
+  if (state.subGenes === "his") renderTray("subTray", "sub", () => renderSub());
+  subObj = { panels, dp }; redraw();
+}
+function subRowOf(e) { const tr = e.target && e.target.closest ? e.target.closest("tr[data-c]") : null; return tr ? +tr.getAttribute("data-c") : null; }
+// subcluster dot plot. geneMode "his": columns = the labmate's marker table (groups chosen in the tray); "own": each
+// subcluster's own markers (J.dp, chosen in the export). rows = subclusters (pooled over methods) or subcluster x method.
+// colour = mean scaled per gene from its lowest to its highest row; size = % of cells with a read (not drawn under 2%)
+function subDotplot(host, J, arms, order, mode, setHL, tipRow, geneMode) {
+  const t = L(), G = J.dp, his = geneMode === "his";
+  const cols = [], spans = []; let x = 0;
+  if (his) {
+    for (const g of shownGroups("sub")) { const x0 = x; for (const gene of g.genes) { if (D.gi[gene] === undefined) continue; cols.push({ gene, i: cols.length, gi: D.gi[gene], grp: g.label, x: x + CW / 2 }); x += CW; }
+      if (x > x0) spans.push({ label: g.label, color: LINEAGE_COL[g.lineage] || "var(--ink2)", x0, x1: x }); x += GG; }
+    if (!cols.length) { host.innerHTML = `<div class="status">${esc(t.noGenes)}</div>`; return { band() {} }; }
+  } else {
+    if (!G || !G.genes || !G.genes.length) { host.innerHTML = `<div class="status">${esc(t.noDp)}</div>`; return { band() {} }; }
+    for (const c of order) { const gi = G.genes.map((g, i) => i).filter(i => G.owner[i] === c); if (!gi.length) continue;
+      const x0 = x; for (const i of gi) { cols.push({ gene: G.genes[i], i, owner: c, x: x + CW / 2 }); x += CW; }
+      spans.push({ c, label: "s" + J.clusters[c].id, color: PAL[c % PAL.length], mono: true, x0, x1: x }); x += GG; }
+  }
+  const pick = (arr, row) => cols.map(col => arr[row][col.gi]);
+  const rows = [];
+  if (mode === "split") { for (const c of order) for (const a of arms) { const ri = J.rows.findIndex(r => r.c === c && r.arm === a); if (ri < 0) continue;
+      rows.push(his ? { c, arm: a, n: J.rows[ri].n, m: pick(J.mean, ri), p: pick(J.pct, ri) } : { c, arm: a, n: J.rows[ri].n, m: G.split_mean[ri], p: G.split_pct[ri] }); } }
+  else for (const c of order) {
+    const rr = J.rows.map((r, ri) => [r, ri]).filter(([r]) => r.c === c && r.n > 0 && arms.includes(r.arm)), n = rr.reduce((s, [r]) => s + r.n, 0);   // pooled = cell-weighted over the methods shown
+    if (!his) { rows.push({ c, arm: null, n, m: G.genes.map((g, gi) => rr.reduce((s, [r, ri]) => s + r.n * G.split_mean[ri][gi], 0) / Math.max(1, n)),
+                            p: G.genes.map((g, gi) => rr.reduce((s, [r, ri]) => s + r.n * G.split_pct[ri][gi], 0) / Math.max(1, n)) }); continue; }
+    rows.push({ c, arm: null, n, m: cols.map(col => rr.reduce((s, [r, ri]) => s + r.n * J.mean[ri][col.gi], 0) / Math.max(1, n)),
+                p: cols.map(col => rr.reduce((s, [r, ri]) => s + r.n * J.pct[ri][col.gi], 0) / Math.max(1, n)) });
+  }
+  const zr = rows.filter(r => r.n >= 20), zs = zstats(zr.length ? zr : rows, cols.length, (r, j) => r.m[cols[j].i]);
+  const plotW = x - GG, labW = mode === "split" ? 250 : 150, geneH = Math.max(...cols.map(c => textW(c.gene, 10.5))) + 4, groupH = 22, top = groupH + geneH, X0 = labW;
+  const GAPR = mode === "split" ? 7 : 0, rowY = [], gSpan = new Map(); let y = top;
+  rows.forEach((r, k) => { if (k > 0 && r.c !== rows[k - 1].c) y += GAPR; rowY.push(y); const sp = gSpan.get(r.c) || { y0: y, y1: y + RH }; sp.y1 = y + RH; gSpan.set(r.c, sp); y += RH; });
+  const W = X0 + plotW + 12, H = y + 6;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">`;
+  s += `<rect class="gband" x="0" y="0" width="${W}" height="0" fill="var(--band)" visibility="hidden"></rect><rect class="cband" x="0" y="${top}" width="0" height="${H - top}" fill="var(--band)" visibility="hidden"></rect>`;
+  for (const sp of spans) { const col = sp.color;
+    s += `<text x="${X0 + (sp.x0 + sp.x1) / 2}" y="${groupH - 9}" text-anchor="middle" font-size="${sp.mono ? 11 : 10.5}" font-weight="600"${sp.mono ? ' font-family="IBM Plex Mono, ui-monospace, monospace"' : ""} fill="${col}">${esc(sp.label)}</text>`;
+    s += `<line x1="${X0 + sp.x0 + 2}" x2="${X0 + sp.x1 - 2}" y1="${groupH - 4}" y2="${groupH - 4}" stroke="${col}" stroke-width="1.4"></line>`; }
+  for (const c of cols) s += `<text transform="translate(${X0 + c.x + 3.5},${top - 4}) rotate(-90)" font-size="10.5" font-family="IBM Plex Mono, ui-monospace, monospace" fill="var(--ink)">${esc(c.gene)}</text>`;
+  rows.forEach((r, k) => {
+    const cy = rowY[k] + RH / 2, first = k === 0 || r.c !== rows[k - 1].c, few = r.n < 20, cl = J.clusters[r.c];
+    if (first) { if (k > 0 && mode === "split") s += `<line x1="0" x2="${W}" y1="${rowY[k] - GAPR / 2}" y2="${rowY[k] - GAPR / 2}" stroke="var(--line)" stroke-width="1"></line>`;
+      s += `<rect x="3" y="${cy - 5}" width="10" height="10" rx="2" fill="${PAL[r.c % PAL.length]}"></rect><text x="18" y="${cy + 4}" font-size="12" font-weight="600" font-family="IBM Plex Mono, ui-monospace, monospace" fill="var(--ink)">s${esc(cl.id)}</text>`;
+      if (cl.tag && cl.tag !== "normal") s += `<text x="${mode === "split" ? 18 : 52}" y="${cy + (mode === "split" ? 17 : 4)}" font-size="10" fill="var(--muted)">${esc(t.tags[cl.tag] || cl.tag)}</text>`; }
+    if (r.arm) s += `<text x="${labW - 8}" y="${cy + 4}" font-size="11.5" text-anchor="end" fill="${few ? "var(--muted)" : "var(--ink2)"}">${esc(armShort(r.arm))}</text>`;
+    if (r.n === 0) return;
+    cols.forEach((col, j) => { const p = r.p[col.i]; if (p < 2) return; const rr = 0.6 + 5.4 * Math.sqrt(p / 100), z = zOf(r.m[col.i], zs, j);
+      s += `<circle cx="${X0 + col.x}" cy="${cy}" r="${rr.toFixed(2)}" fill="${zcol(z)}"${few ? ' fill-opacity="0.35"' : ""}></circle>`; });
+  });
+  host.innerHTML = resolveVars(s + "</svg>");
+  document.getElementById("subLeg").innerHTML = resolveVars(dpLegend());
+  const svg = host.querySelector("svg"), gband = svg.querySelector(".gband"), cband = svg.querySelector(".cband");
+  svg.addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top, k = rowY.findIndex(y0 => py >= y0 && py < y0 + RH);
+    if (k < 0) { setHL(null); hideTip(); return; }
+    const r = rows[k]; setHL({ g: r.c, arm: r.arm });
+    if (px < X0) { showTip(e, tipRow(r.c, r.arm)); return; }
+    const col = cols.find(c => Math.abs(X0 + c.x - px) <= CW / 2); if (!col) { hideTip(); return; }
+    showTip(e, `<div><span class="g">${esc(col.gene)}</span> · s${esc(J.clusters[r.c].id)}${r.arm ? ` · <b>${esc(armShort(r.arm))}</b>` : ""} (${fmt(r.n)} ${esc(t.cells)})</div>
+      <div class="m">${col.owner !== undefined ? `${esc(t.dpOwner)} s${esc(J.clusters[col.owner].id)}` : esc(col.grp)}</div><div>${esc(t.mean)} log(CP10k+1) ${r.m[col.i].toFixed(2)} · z ${zOf(r.m[col.i], zs, cols.indexOf(col)).toFixed(2)} · ${esc(t.pct)} ${r.p[col.i].toFixed(1)}%</div>`);
+  });
+  svg.addEventListener("pointerleave", () => { setHL(null); hideTip(); });
+  return { band(g) {
+    if (g === null || !gSpan.has(g)) { gband.setAttribute("visibility", "hidden"); cband.setAttribute("visibility", "hidden"); return; }
+    const sp = gSpan.get(g); gband.setAttribute("y", sp.y0); gband.setAttribute("height", sp.y1 - sp.y0); gband.setAttribute("visibility", "visible");
+    const cs = spans.find(z => z.c === g); if (cs) { cband.setAttribute("x", X0 + cs.x0); cband.setAttribute("width", cs.x1 - cs.x0); cband.setAttribute("visibility", "visible"); } else cband.setAttribute("visibility", "hidden"); } };
+}
+
+// ---------------------------------------------------------------- 4. tissue maps (synchronised zoom / pan)
+// coordinates: stitched pixels from the box corner (S.RX / S.RY); the view is a window in those pixels, shared by all panels
+function fullView() { const [bx0, bx1, by0, by1] = D.spatial.box; return { x0: 0, x1: bx1 - bx0, y0: 0, y1: by1 - by0 }; }
+function caseView(hlIdx) {   // densest 3 x 3 block (of a 40 x 40 grid) of the highlighted label, ComSeg first, else any arm with it
+  const SPD = D.spatial, [bx0, bx1, by0, by1] = SPD.box, bw = bx1 - bx0, bh = by1 - by0, G = 40;
+  for (const arm of ["comseg", ...D.armKeys]) {
+    const S = SPD.arms[arm]; if (!S) continue;
+    const cnt = new Uint32Array(G * G); let any = 0;
+    for (let i = 0; i < S.n; i++) if (S.Lb[i] === hlIdx) { cnt[Math.min(G - 1, S.Y[i] * G >> 16) * G + Math.min(G - 1, S.X[i] * G >> 16)]++; any++; }
+    if (any < 3) continue;
+    let best = 0, bi = -1;
+    for (let k = 0; k < cnt.length; k++) { const gx = k % G, gy = (k / G) | 0; let s = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = gx + dx, yy = gy + dy; if (xx >= 0 && yy >= 0 && xx < G && yy < G) s += cnt[yy * G + xx]; }
+      if (s > best) { best = s; bi = k; } }
+    const cx = ((bi % G) + 0.5) * bw / G, cy = (((bi / G) | 0) + 0.5) * bh / G, half = Math.max(1.5 * Math.max(bw, bh) / G, 1500);
+    return { x0: cx - half, x1: cx + half, y0: cy - half, y1: cy + half };
+  }
+  return fullView();
+}
+function renderSpatial(mode) {
+  const t = L(), SPD = D.spatial, arms = D.armKeys.filter(a => SPD.arms[a] && showA(a));
+  const sel = document.getElementById("hlSel");
+  if (state.hlLabel && !D.labels.some(l => l.name === state.hlLabel)) state.hlLabel = "";
+  sel.innerHTML = `<option value="">${esc(t.none)}</option>` + D.families.map(f => `<optgroup label="${esc(famName(f.key))}">` +
+    f.labels.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("") + "</optgroup>").join("");
+  sel.value = state.hlLabel;
+  document.getElementById("spLegend").innerHTML = D.families.map(f => `<span class="it"><span class="sw" style="background:${f.color}"></span>${esc(famName(f.key))}</span>`).join("");
+  const [bx0, bx1, by0, by1] = SPD.box, bw = bx1 - bx0, bh = by1 - by0;
+  for (const S of Object.values(SPD.arms)) if (!S.RX) { S.RX = new Float32Array(S.n); S.RY = new Float32Array(S.n);
+    for (let i = 0; i < S.n; i++) { S.RX[i] = S.X[i] / 65535 * bw; S.RY[i] = S.Y[i] / 65535 * bh; } }
+  const hlIdx = state.hlLabel ? D.labels.findIndex(l => l.name === state.hlLabel) : -1;
+  if (!state.view || mode === "reset" || (mode === "case" && hlIdx < 0)) state.view = fullView();
+  if (mode === "case" && hlIdx >= 0) state.view = caseView(hlIdx);
+  const host = document.getElementById("spGrid"); host.innerHTML = "";
+  const panels = [];
+  for (const arm of arms) {
+    const S = SPD.arms[arm];
+    const cell = document.createElement("div"); cell.className = "cell";
+    let nh = 0; if (hlIdx >= 0) for (let i = 0; i < S.n; i++) if (S.Lb[i] === hlIdx) nh++;
+    const est = Math.round(nh * S.n_all / Math.max(1, S.n));
+    cell.innerHTML = `<div class="name">${esc(armShort(arm))} <span>${hlIdx >= 0 ? `${esc(state.hlLabel)} ≈${fmt(est)}` : `${fmt(S.n_all)} ${esc(t.cells)}`}</span></div>`;
+    const box = document.createElement("div"); box.className = "sp"; const cv = document.createElement("canvas"); box.appendChild(cv); cell.appendChild(box); host.appendChild(cell);
+    const draw = () => {
+      const Wp = box.clientWidth || 230, v = state.view, vw = v.x1 - v.x0, vh = v.y1 - v.y0;
+      const Hp = Math.round(Math.max(140, Math.min(Wp * 1.5, Wp * vh / vw)));
+      if (box.style.height !== Hp + "px") box.style.height = Hp + "px";
+      const dpr = window.devicePixelRatio || 1; cv.width = Math.round(Wp * dpr); cv.height = Math.round(Hp * dpr);
+      const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = css("--surface"); ctx.fillRect(0, 0, Wp, Hp);
+      const s = Math.min(Wp / vw, Hp / vh), ox = (Wp - vw * s) / 2 - v.x0 * s, oy = (Hp - vh * s) / 2 - v.y0 * s;
+      const qx0 = -ox / s, qx1 = (Wp - ox) / s, qy0 = -oy / s, qy1 = (Hp - oy) / s;
+      const zoom = Math.max(bw, bh) / Math.max(vw, vh), sz = Math.max(0.7, Math.min(3.5, 0.6 * Math.sqrt(zoom))), h = sz / 2;
+      const buckets = new Map(), hi = [];
+      for (let i = 0; i < S.n; i++) { const x = S.RX[i], y = S.RY[i]; if (x < qx0 || x > qx1 || y < qy0 || y > qy1) continue;
+        const key = hlIdx >= 0 ? (S.Lb[i] === hlIdx ? -2 : -1) : S.F[i];
+        if (key === -2) { hi.push(i); continue; }
+        let q = buckets.get(key); if (!q) { q = []; buckets.set(key, q); } q.push(i); }
+      for (const [key, idx] of buckets) { ctx.fillStyle = key === -1 ? css("--dim") : famColor(key);
+        for (const i of idx) ctx.fillRect(ox + S.RX[i] * s - h, oy + S.RY[i] * s - h, sz, sz); }
+      if (hi.length) { const fam = D.labels[hlIdx].family, col = D.families[D.fi[fam]] ? D.families[D.fi[fam]].color : "#2a78d6", r = Math.max(1.3, sz * 0.6 + 0.5);
+        ctx.fillStyle = col; ctx.strokeStyle = css("--ink"); ctx.lineWidth = 0.4;
+        for (const i of hi) { ctx.beginPath(); ctx.arc(ox + S.RX[i] * s, oy + S.RY[i] * s, r, 0, 6.283); ctx.fill(); ctx.stroke(); } }
+      const umPerPx = SPD.px_um / s; let bar = 1000; while (bar / umPerPx > Wp * 0.35 && bar > 5) bar /= 2;
+      const Lb = bar / umPerPx; ctx.fillStyle = css("--ink"); ctx.fillRect(Wp - Lb - 10, Hp - 12, Lb, 3);
+      ctx.font = `500 10px ${css("--f-ui")}`; ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.fillText(`${Math.round(bar)} µm`, Wp - 10, Hp - 17);
+      cv._map = { ox, oy, s };
+    };
+    let drag = null;
+    cv.addEventListener("wheel", e => { e.preventDefault(); const m = cv._map; if (!m) return; const r = cv.getBoundingClientRect();
+      const qx = (e.clientX - r.left - m.ox) / m.s, qy = (e.clientY - r.top - m.oy) / m.s, f = e.deltaY > 0 ? 1.25 : 0.8, v = state.view;
+      const full = fullView(); let k = f; if ((v.x1 - v.x0) * f > (full.x1 - full.x0) * 1.2 && (v.y1 - v.y0) * f > (full.y1 - full.y0) * 1.2) k = 1;
+      if ((v.x1 - v.x0) * f < 200) k = 1;
+      state.view = { x0: qx - (qx - v.x0) * k, x1: qx + (v.x1 - qx) * k, y0: qy - (qy - v.y0) * k, y1: qy + (v.y1 - qy) * k };
+      panels.forEach(p => p.draw()); }, { passive: false });
+    cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, v: { ...state.view } }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+    cv.addEventListener("pointermove", e => { if (!drag) return; const m = cv._map; const dx = (e.clientX - drag.x) / m.s, dy = (e.clientY - drag.y) / m.s;
+      state.view = { x0: drag.v.x0 - dx, x1: drag.v.x1 - dx, y0: drag.v.y0 - dy, y1: drag.v.y1 - dy }; panels.forEach(p => p.draw()); });
+    const end = () => { drag = null; }; cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+    let lastW = 0; new ResizeObserver(() => { if (box.clientWidth !== lastW) { lastW = box.clientWidth; draw(); } }).observe(box);
+    panels.push({ arm, draw });
+  }
+  spObj = { panels }; panels.forEach(p => p.draw());
+}
+
+// ---------------------------------------------------------------- 4. read reassignment (<S>/reassign/eval.json -> reassign.json, viewer/build_meeting.sh)
+const RS_METHODS = ["fastreseg", "celladmix", "resolvi", "mistic", "split"];
+const RS_NAME = { fastreseg: "FastReseg", celladmix: "cellAdmix", resolvi: "ResolVI", mistic: "MisTIC", split: "SPLIT" };
+const RS_FAMS = ["tumour", "glia", "myeloid", "vascular", "oligo", "neuron"];
+let RS = null;
+const rsFam = f => L().rsFamName[f] || f;
+const rsSigned = d => `${d > 0.0049 ? "+" : d < -0.0049 ? "−" : ""}${Math.abs(d).toFixed(2)}`;
+// a change in percentage points: green = cleaner, orange = dirtier, tint grows with the size (full at 1.2 points)
+function rsTd(d, sub, subWarn, tipHtml) {
+  const dir = d < -0.0049 ? "dn" : d > 0.0049 ? "up" : "", a = Math.min(1, Math.abs(d) / 1.2);
+  const bg = dir ? ` style="background:color-mix(in srgb, var(${dir === "dn" ? "--good" : "--warn"}) ${Math.round(5 + 25 * a)}%, transparent)"` : "";
+  return `<td class="${dir}${Math.abs(d) >= 0.3 ? " strong" : ""}"${bg} data-tip="${esc(tipHtml)}">${rsSigned(d)}<span class="own${subWarn ? " wk" : ""}">${sub}</span></td>`;
+}
+function renderReassign() {
+  const t = L(), host = document.getElementById("rsTable"), note = document.getElementById("rsNote");
+  const famSeg = document.getElementById("rsFamSeg"), famLab = document.getElementById("t-rsFam");
+  segButtons(document.getElementById("rsBaseSeg"), Object.entries(t.rsBases).map(([k, v]) => [k, esc(v)]), state.rsBase, k => { state.rsBase = k; renderReassign(); });
+  segButtons(document.getElementById("rsViewSeg"), Object.entries(t.rsViews).map(([k, v]) => [k, esc(v)]), state.rsView, k => { state.rsView = k; renderReassign(); });
+  if (!RS) { host.innerHTML = `<div class="status">…</div>`; note.textContent = ""; famSeg.hidden = famLab.hidden = true; return; }
+  const rows = RS.samples.filter(x => x.b[state.rsBase] && x.b[state.rsBase].none).map(x => ({ s: x.s, F: x.b[state.rsBase] }));
+  const fams = RS_FAMS.filter(f => rows.some(r => r.F.none[f]));
+  const pair = (F, m, f) => { const a = F.none[f], b = F[m] && F[m][f]; return a && b && a.r > 0 ? { d: b.o - a.o, k: b.r / a.r, o0: a.o, o1: b.o, c1: b.c } : null; };
+  famSeg.hidden = famLab.hidden = state.rsView !== "sample";
+  let h;
+  if (state.rsView === "sum") {
+    h = `<table class="ov rs"><thead><tr><th>${esc(t.rsCols.method)}</th><th>${esc(t.rsCols.n)}</th>${fams.map(f => `<th>${esc(rsFam(f))}</th>`).join("")}<th>${esc(t.rsCols.kept)}</th></tr></thead><tbody>`;
+    h += `<tr class="rs-base"><td>${esc(t.rsNone)}</td><td>${rows.length}</td>${fams.map(f => { const v = rows.filter(r => r.F.none[f]).map(r => r.F.none[f].o);
+      return `<td>${v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(2) + "%" : "–"}<span class="own">${v.length} ${esc(t.rsSamples)}</span></td>`; }).join("")}<td>100%</td></tr>`;
+    for (const m of RS_METHODS) {
+      const kept = [];
+      h += `<tr><td>${RS_NAME[m]}</td><td>${rows.filter(r => r.F[m]).length}</td>`;
+      for (const f of fams) {
+        const ps = rows.map(r => ({ s: r.s, p: pair(r.F, m, f) })).filter(x => x.p);
+        if (!ps.length) { h += `<td class="m" title="${esc(t.rsRunning)}">…</td>`; continue; }
+        const md = ps.reduce((a, x) => a + x.p.d, 0) / ps.length; kept.push(ps.reduce((a, x) => a + x.p.k, 0) / ps.length);
+        const tip = `<b>${RS_NAME[m]}</b> · ${esc(rsFam(f))}` + ps.map(x => `<div>${x.s}: ${x.p.o0.toFixed(2)}% → ${x.p.o1.toFixed(2)}% (${rsSigned(x.p.d)}) <span class="m">${esc(t.rsKept)} ${(100 * x.p.k).toFixed(1)}%</span></div>`).join("");
+        h += rsTd(md, `${ps.filter(x => x.p.d < 0).length}/${ps.length}`, false, tip);
+      }
+      if (!kept.length) h += `<td class="m">…</td>`;
+      else { const lo = 100 * Math.min(...kept), hi = 100 * Math.max(...kept);
+        h += `<td class="${lo < 90 ? "warnk" : ""}">${hi - lo < 1 ? `${lo.toFixed(0)}%` : `${lo.toFixed(0)}–${hi.toFixed(0)}%`}</td>`; }
+      h += "</tr>";
+    }
+  } else {
+    if (!fams.includes(state.rsFam)) state.rsFam = fams.includes("myeloid") ? "myeloid" : fams[0];
+    segButtons(famSeg, fams.map(f => [f, esc(rsFam(f))]), state.rsFam, k => { state.rsFam = k; renderReassign(); });
+    const f = state.rsFam, ss = rows.filter(r => r.F.none[f]);
+    h = `<table class="ov rs"><thead><tr><th>${esc(t.rsCols.method)}</th>${ss.map(r => `<th>${r.s}${NORMAL.has(r.s) ? ` <span class="lab">${esc(t.normal)}</span>` : ""}</th>`).join("")}</tr></thead><tbody>`;
+    h += `<tr class="rs-base"><td>${esc(t.rsNone)}</td>${ss.map(r => `<td>${r.F.none[f].o.toFixed(2)}%<span class="own">${fmt(r.F.none[f].c)} ${esc(t.cells)}</span></td>`).join("")}</tr>`;
+    for (const m of RS_METHODS) {
+      h += `<tr><td>${RS_NAME[m]}</td>`;
+      for (const r of ss) {
+        const p = pair(r.F, m, f);
+        if (!p) { h += `<td class="m" title="${esc(t.rsRunning)}">…</td>`; continue; }
+        const tip = `<b>${RS_NAME[m]}</b> · ${r.s} · ${esc(rsFam(f))}<div>${esc(t.rsBefore)} ${p.o0.toFixed(2)}% → ${esc(t.rsAfter)} ${p.o1.toFixed(2)}% (${rsSigned(p.d)})</div><div class="m">${esc(t.rsKept)} ${(100 * p.k).toFixed(1)}% · ${fmt(p.c1)} ${esc(t.cells)}</div>`;
+        h += rsTd(p.d, `${esc(t.rsKept)} ${(100 * p.k).toFixed(0)}%`, p.k < 0.9, tip);
+      }
+      h += "</tr>";
+    }
+  }
+  host.innerHTML = h + "</tbody></table>";
+  host.onpointermove = e => { const td = e.target.closest("[data-tip]"); if (td) showTip(e, td.dataset.tip); else hideTip(); };
+  host.onpointerleave = hideTip;
+  note.textContent = t.rsN(RS.updated);
+}
+
+// ---------------------------------------------------------------- texts, controls, routing
+function renderTexts() {
+  const t = L();
+  for (const [id, k] of [["t-title", "title"], ["t-lede", "lede"], ["t-sample", "sample"], ["t-p1", "p1"], ["t-p1q", "p1q"], ["t-metric", "metric"], ["t-p1n", "p1n"],
+    ["t-p2", "p2"], ["t-p2q", "p2q"], ["t-p2n", "p2n"], ["t-p4", "p4"], ["t-p4q", "p4q"],
+    ["t-hl", "hl"], ["t-cases", "cases"], ["t-p4n", "p4n"], ["t-umap2", "umapLab"], ["t-cluH", "cluH"], ["t-cluLay", "cluLay"], ["t-cluN", "cluN"], ["t-methods", "methods"],
+    ["t-p5", "p5"], ["t-p5q", "p5q"], ["t-rsBase", "rsBase"], ["t-rsView", "rsView"], ["t-rsFam", "rsFam"]]) document.getElementById(id).textContent = t[k];
+  document.getElementById("resetView").textContent = t.reset;
+  document.getElementById("langBtn").textContent = lang === "en" ? "中文" : "English";
+  document.documentElement.lang = lang === "en" ? "en" : "zh";
+  document.getElementById("notes").innerHTML = `<h2>${esc(t.notesH)}</h2><ul>${t.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`;
+  segButtons(document.getElementById("sampleSeg"), SAMPLES.filter(s => !OV || OV[s]).map(s => [s, `${s}${NORMAL.has(s) ? `<span class="tag">${esc(t.normal)}</span>` : ""}`]), state.sample, s => { if (s !== state.sample) { state.sample = s; go(); } });
+  const ac = document.getElementById("armChips"); ac.innerHTML = "";
+  for (const [a, nm] of Object.entries(ARM_SHORT)) { const b = document.createElement("button"); b.type = "button"; b.textContent = nm;
+    b.setAttribute("aria-pressed", String(state.arms.has(a)));
+    b.addEventListener("click", () => { if (state.arms.has(a)) { if (state.arms.size > 1) state.arms.delete(a); } else state.arms.add(a); state.pinSub = null; renderAll(); });
+    ac.appendChild(b); }
+  const cc = document.getElementById("caseChips"); cc.innerHTML = "";
+  for (const c of CASES.filter(c => !OV || OV[c.s])) { const b = document.createElement("button"); b.type = "button"; b.textContent = c[lang];
+    b.addEventListener("click", async () => { state.hlLabel = c.label; if (state.sample !== c.s) { state.sample = c.s; await go(); } renderSpatial("case"); document.getElementById("p4").scrollIntoView({ behavior: "smooth", block: "start" }); });
+    cc.appendChild(b); }
+}
+function renderAll() { RAMP = [hexRgb(css("--seq0")), hexRgb(css("--seq1")), hexRgb(css("--seq2"))]; ZRAMP = [hexRgb(css("--zneg")), hexRgb(css("--zmid")), hexRgb(css("--zpos"))];
+  renderTexts(); renderOverview(); renderReassign(); if (!D) return; renderMain(); renderSpatial(); }
+let seq = 0;
+async function go() {
+  const my = ++seq; renderTexts(); renderOverview();
+  if (!D || D.sample !== state.sample) document.getElementById("mainGrid").innerHTML = `<div class="status">${esc(L().loading(state.sample))}</div>`;
+  let d; try { d = await load(state.sample); } catch (e) { console.error(e); if (my === seq) document.getElementById("mainGrid").innerHTML = `<div class="status">${esc(L().loadErr(state.sample))}</div>`; return; }
+  if (my !== seq) return;
+  if (!D || D.sample !== d.sample) { state.view = null; state.sel = {}; state.pinSub = null; }
+  D = d;
+  try { history.replaceState(null, "", "#" + state.sample); } catch (e) {}
+  renderAll();
+}
+document.getElementById("langBtn").addEventListener("click", () => { lang = lang === "en" ? "zh" : "en"; try { localStorage.setItem("gbmreview-lang", lang); } catch (e) {} renderAll(); });
+document.getElementById("hlSel").addEventListener("change", e => { state.hlLabel = e.target.value; renderSpatial(state.hlLabel ? "case" : null); });
+document.getElementById("resetView").addEventListener("click", () => renderSpatial("reset"));
+const rerender = () => { if (D) renderAll(); };
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender); } catch (e) {}
+new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+const h0 = location.hash.replace(/^#/, ""); if (SAMPLES.includes(h0)) state.sample = h0;
+getJSON("overview-data", "overview.json").then(o => { OV = o; renderTexts(); renderOverview(); }).catch(e => console.error(e));
+getJSON("reassign-data", "reassign.json").then(o => { RS = o; renderReassign(); }).catch(e => { console.error(e); document.getElementById("p5").hidden = true; });
+go();
+})();
+</script>

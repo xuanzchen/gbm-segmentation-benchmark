@@ -1,0 +1,48 @@
+{
+  "_doc": "Site config: copy to site.json (git-ignored), fill in, and point SEGBENCH_SITE at it. Keys starting with _ are comments.",
+  "paths": {
+    "work_dir": "/path/to/segbench_work",
+    "_work_dir": "all outputs: <work_dir>/<sample>/..., <work_dir>/viewer/, <work_dir>/summary/",
+    "raw_root": "/path/to/lab/03_rawTifDir",
+    "_raw_root": "the lab's per-sample trees (read only): <raw_root>/<S>/02_registration001_<S>/PositionNNN/, <raw_root>/<S>/03_integration001_<S>/",
+    "downstream_root": "/path/to/lab/04_DownstreamDir",
+    "_downstream_root": "the labmate's downstream results (read only), with the atlas round of the study config",
+    "mirror_root": "/path/to/segbench_work/mirror",
+    "_mirror_root": "our mirror of the lab's inputs for samples with mirror = true (slurm/mirror_sample.sh)",
+    "auto_starfinder": "/path/to/Auto_starFinder",
+    "_auto_starfinder": "the lab's pipeline: 01_upstream_pipeline/03_maskGeneration (3D Cellpose nuclei, ClusterMap, RNA suffix restore), 04_CellReadsIntegration (stitcher, count matrix)",
+    "downstream_pkg": "/path/to/downstream_pkg_261127",
+    "_downstream_pkg": "snapshot of the labmate's downstream package (single_pipeline/p001_qc_te_scanpy.py, r001, r002, r006)",
+    "gbmap_core": "/path/to/core_gbmap.h5ad",
+    "split_reference": "/path/to/segbench_work/reference/rctd_level3",
+    "_split_reference": "RCTD reference of SPLIT, written by `segbench reassign split-reference`"
+  },
+  "marker_tables": {
+    "_doc": "the labmate's marker tables (marker_group, gene, ...)",
+    "cluster_v01": "/path/to/step102_cluster_markers.v01.csv",
+    "cluster_v02": "/path/to/step102_cluster_markers.v02.csv",
+    "annotation": "/path/to/annotation_markers.20261127.csv"
+  },
+  "envs": {
+    "_doc": "python executables of the Python environments, prefixes of the R environments",
+    "scanpy": "/path/to/envs/scanpy/bin/python",
+    "comseg": "/path/to/envs/ComSeg/bin/python",
+    "cellpose3": "/path/to/venv_cp3/bin/python",
+    "cellpose4": "/path/to/venv_cp42/bin/python",
+    "mistic": "/path/to/envs/mistic/bin/python",
+    "resolvi": "/path/to/envs/resolvi/bin/python",
+    "rseg": "/path/to/envs/rseg",
+    "rsplit": "/path/to/envs/rsplit",
+    "seurat": "/path/to/envs/r443_260120",
+    "clustermap": "ClusterMap_v2",
+    "conda_sh": "/path/to/anaconda3/etc/profile.d/conda.sh"
+  },
+  "slurm": {
+    "cpu": "C64M256G",
+    "bigmem": "C64M512G",
+    "gpu": "GPUA40S,GPUA800,GPUA800S",
+    "gpu_resolvi": "GPUA800",
+    "gpu_nuclei": "GPUA800,GPUA800L,GPUA40S",
+    "log_dir": "/path/to/segbench_work/logs"
+  }
+}

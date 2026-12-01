@@ -1,0 +1,55 @@
+arm,cluster,label,reason
+linsize,0,OLG,ABCA2 MAG TF MOG CLDN11
+linsize,1,OLG,weak OLG DEGs (MAG CLDN11 ABCA2 ~0.4); same population as his c0 (OLG)
+linsize,2,OLG_like,220 reads no DEG; OLG profile
+linsize,3,Microglia,C3 C1QC CX3CR1 P2RY12 FCGR1A
+linsize,4,Astrocytes,AQP4 CLU SPARCL1 ALDOC GJA1
+linsize,5,Vascular,FN1 VWF RGS5 IGFBP7 TAGLN
+linsize,6,MG_OLG-mixed,"weak TAM genes (CD74 C1QC ~1) on a high OLG background; as his c5; relabelled as his c5 (unresolved -> TAM_OLG-mixed, his refresh 2026-11-27 21:33); renamed as his (TAM_OLG-mixed -> MG_OLG-mixed, his update 2026-11-27 22:29)"
+linsize,7,Astrocytes,AQP4 ATP1B2 AGT GJA1 MLC1 strong
+linsize,8,OPC,TNR PTPRZ1 BCAN PDGFRA COL20A1
+comseg,0,OLG,ABCA2 MAG MOG TF CLDN11
+comseg,1,OLG,weak cluster (IL27RA SMAD3); his OLG cells (70%); same population as his c0
+comseg,2,OLG_like,161 reads no DEG; OLG profile
+comseg,3,Microglia,C3 C1QC CX3CR1 P2RY12
+comseg,4,Astrocytes,AQP4 ATP1B2 AGT CLU GJA1
+comseg,5,Vascular,IFITM1 FN1 VWF RGS5 DCN
+comseg,6,Astrocytes,CLU AQP4 APOE ALDOC (weaker astrocytes)
+comseg,7,OPC,TNR PTPRZ1 BCAN PDGFRA
+cpm_tn,0,OLG,PLP1 ABCA2 MAG TF
+cpm_tn,1,OLG_like,43 reads no DEG; OLG profile
+cpm_tn,2,Microglia,C3 C1QC CX3CR1 P2RY12
+cpm_tn,3,Astrocytes,AQP4 CLU SPARCL1 GJA1
+cpm_tn,4,OLG,weak cluster (SMAD3 GZMH CCR5 weak); his OLG cells 54% + OLG_like 23%; same population
+cpm_tn,5,OPC,TNR PTPRZ1 BCAN LHFPL3
+cpm_tn,6,Vascular,VWF FN1 PODXL EGFL7
+cpm_tn,7,unresolved,62 reads; C3 C1QC only; mixed microglia / OLG cells
+cpm_tn,8,Vascular,CARMN NOTCH3 PDGFRB DCN: mural
+cpm_tn_e4,0,OLG,ABCA2 MAG CLDN11 MOG
+cpm_tn_e4,1,OLG_like,130 reads no DEG; OLG profile
+cpm_tn_e4,2,Microglia,C3 C1QC CX3CR1 FCGR1A
+cpm_tn_e4,3,Astrocytes,CLU AQP4 APOE SPARCL1
+cpm_tn_e4,4,OLG,weak cluster (SMAD3 CCR5 GZMH); his OLG cells 69%; same population
+cpm_tn_e4,5,Vascular,FN1 IFITM1 VWF RGS5
+cpm_tn_e4,6,MG_OLG-mixed,"weak TAM genes (C3 C1QC ~1.8) on OLG background; relabelled as his c5 (unresolved -> TAM_OLG-mixed, his refresh 2026-11-27 21:33); renamed as his (TAM_OLG-mixed -> MG_OLG-mixed, his update 2026-11-27 22:29)"
+cpm_tn_e4,7,Astrocytes,AQP4 ATP1B2 AGT GJA1 strong
+cpm_tn_e4,8,OPC,TNR PTPRZ1 BCAN PDGFRA
+cpm_v2,0,OLG,weak cluster (SMAD3 ABCA2 ATG12); his OLG cells 77%
+cpm_v2,1,OLG,TF MAG PLP1 CNP
+cpm_v2,2,OLG_like,38 reads no DEG; OLG profile
+cpm_v2,3,Microglia,C3 CD74 C1QC CX3CR1 FCGR1A
+cpm_v2,4,Astrocytes,AQP4 CLU SPARCL1 GJA1
+cpm_v2,5,OPC,TNR PTPRZ1 BCAN LHFPL3
+cpm_v2,6,unresolved,54 reads; C3 C1QC only
+cpm_v2,7,Vascular,VWF FN1 PODXL EGFL7
+cpm_v2,8,Vascular,CARMN NOTCH3 PDGFRB: mural
+cpm_v2,9,T,CCL5 IL32 TRAC CD3E LCK (borrowed Vascular 78%: T cells next to vessels)
+cpm_v2_e4,0,OLG,ABCA2 MAG CLDN11 TUBB4A
+cpm_v2_e4,1,OLG_like,129 reads no DEG; OLG profile
+cpm_v2_e4,2,Microglia,C3 C1QC CD74 CX3CR1
+cpm_v2_e4,3,OLG,weak cluster (SMAD3 CCR5 TGIF1); his OLG cells 70%; same population
+cpm_v2_e4,4,MG_OLG-mixed,"weak TAM genes (C3 C1QC ~1.7) on OLG background; relabelled as his c5 (unresolved -> TAM_OLG-mixed, his refresh 2026-11-27 21:33); renamed as his (TAM_OLG-mixed -> MG_OLG-mixed, his update 2026-11-27 22:29)"
+cpm_v2_e4,5,Astrocytes,CLU AQP4 APOE SPARCL1
+cpm_v2_e4,6,Vascular,IFITM1 FN1 VWF RGS5
+cpm_v2_e4,7,Astrocytes,AQP4 ATP1B2 AGT GJA1 strong
+cpm_v2_e4,8,OPC,TNR PTPRZ1 BCAN COL20A1

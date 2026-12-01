@@ -1,0 +1,71 @@
+arm,cluster,label,reason
+linsize,0,Malig.cand,BMP5 MEOX2 COL12A1 COL11A1 EGFR collagen-rich program; his c0 Malig.cand 83%
+linsize,1,unresolved,113 reads no DEG; as his c1 low-complexity unresolved (unresolved 40% Malig.cand 36%)
+linsize,2,Vascular,VEGFA GDF15 SERPINE1 NDRG1 PDGFRB stress program; his c3 Vascular 60%
+linsize,3,TAM_ECM-mixed,CD74 HLA-DRA C1QC FCGBP F13A1 antigen-presenting myeloid; his c2 TAM_ECM-mixed 60%
+linsize,4,Malig.cand,H4C1 RRM2 ATAD2 MELK TYMS replication cycling; his c7 Malig.cand 81%
+linsize,5,unresolved,104 reads scattered NME7 FHL2 DGKE CCL3L1; his c5 unresolved 89%
+linsize,6,Vascular,RGS5 MMP9 MCAM CARMN TAGLN PDGFRB mural; his c6 Vascular 92%
+linsize,7,TAM,HLA-DRA C1QC C3 STAB1 CIITA CYBB strong; his c4 TAM 81%
+linsize,8,ECM_like,STAT1 LUM VCAN C7 INHBA TNFSF10 HGF = his c8 interferon-matrix program; ECM_like 47% plurality (comseg c8 52%)
+linsize,9,T,TRAC CCL5 SAMD3 NKG7 CD3D GZMB CD8A; his c9 T 82%
+linsize,10,Malig.cand,UBE2C TROAP PLK1 CDCA3 MKI67 mitotic cycling; his c11 Malig.cand 87%
+linsize,11,ECM_like,MMP1 ELOVL5 CXCL8 PLAUR SERPINE1 remodeling; his c10 ECM_like 79%
+linsize,12,TAM,82 reads but all DEG myeloid CD74 HLA-DRA C3 C1QC CIITA; as his low-read c13 TAM (TAM 46%)
+linsize,13,Vascular,VWF PLVAP EGFL7 PECAM1 KDR CDH5 endothelial; his c12 Vascular 99%
+linsize,14,Malig.cand,SPP1 SCD FABP7 PTPRZ1 GFAP mixed glial; his c14 Malig.cand 86%
+linsize,15,TAM,SPP1 APOE HMOX1 APOC1 GPNMB LYZ; his c15 TAM 93%
+linsize,16,Mast,TPSAB1 CPA3 KIT IL1RL1 MS4A2 HDC; his c16 Mast 62%
+comseg,0,Malig.cand,COL12A1 POSTN BMP5 COL11A1 MEOX2 EGFR collagen-rich program; his c0 Malig.cand 72%
+comseg,1,TAM_ECM-mixed,CD74 HLA-DRA C1QC FCGBP F13A1 antigen-presenting myeloid = his c2; TAM_ECM-mixed 44% TAM 25% (linsize c3)
+comseg,2,Vascular,SERPINE1 IGFBP5 TIMP1 VEGFA PDGFRB NOTCH3 IGFBP3 = weaker his c3 stress program; Vascular 46% plurality (linsize c2)
+comseg,3,unresolved,77 reads no DEG; as his c1 low-complexity unresolved (Malig.cand 39% unresolved 27%)
+comseg,4,Vascular,RGS5 MMP9 MCAM CARMN PDGFRB TAGLN mural; his c6 Vascular 87%
+comseg,5,TAM,HLA-DRA C1QC C3 STAB1 CIITA CYBB strong; his c4 TAM 74%
+comseg,6,Malig.cand,H1-3 H4C1 RRM2 ATAD2 MELK EZH2 replication cycling; his c7 Malig.cand 77%
+comseg,7,unresolved,115 reads scattered NME7 DGKE FHL2 ZNF331; his c5 unresolved 84%
+comseg,8,ECM_like,STAT1 LUM TNFSF10 INHBA VCAN HGF C7 interferon-matrix; his c8 ECM_like 52%
+comseg,9,T,TRAC CCL5 SAMD3 NKG7 CD3D GZMB; his c9 T 75%
+comseg,10,Malig.cand,KPNA2 UBE2C TROAP PLK1 CDC20 MKI67 mitotic cycling; his c11 Malig.cand 77%
+comseg,11,Vascular,GDF15 VEGFA NDRG1 ADM SLC2A3 PDGFRB stress program; his c3 Vascular 80%
+comseg,12,ECM_like,MMP1 ELOVL5 CXCL8 PLAUR remodeling; his c10 ECM_like 76%
+comseg,13,Vascular,VWF PLVAP EGFL7 PECAM1 KDR CDH5 endothelial; his c12 Vascular 97%
+comseg,14,Malig.cand,SCD SPP1 FABP7 PTPRZ1 GFAP mixed glial; his c14 Malig.cand 74%
+comseg,15,TAM,SPP1 APOE HMOX1 APOC1 GPNMB LYZ; his c15 TAM 96%
+comseg,16,Mast,TPSAB1 CPA3 KIT IL1RL1 MS4A2 HDC clear mast genes; his c16 Mast 49%
+cpm_tn_e4,0,Malig.cand,BMP5 COL12A1 POSTN MEOX2 EGFR collagen-rich program; his c0 Malig.cand 77%
+cpm_tn_e4,1,unresolved,93 reads only weak COL1A1 COL1A2 COL3A1; as his c1 low-complexity unresolved (Malig.cand 43% unresolved 29%)
+cpm_tn_e4,2,Vascular,VEGFA SERPINE1 GDF15 NDRG1 PDGFRB stress program; his c3 Vascular 57%
+cpm_tn_e4,3,TAM,CD74 HLA-DRA C1QC STAB1 CIITA MSR1 strong; his c4 TAM 64%
+cpm_tn_e4,4,TAM_ECM-mixed,weak CD74 HLA-DRA C1QC F13A1 plus STAT1 HLA-B on ECM background; TAM_ECM-mixed 45% ECM_like 23%
+cpm_tn_e4,5,unresolved,34 reads no DEG; Malig.cand 30% unresolved 30%
+cpm_tn_e4,6,Malig.cand,H1-3 H4C1 ANLN RRM2 MELK replication cycling; his c7 Malig.cand 76%
+cpm_tn_e4,7,unresolved,93 reads scattered NME7 FHL2 ZNF331 DGKE; his c5 unresolved 84%
+cpm_tn_e4,8,Vascular,RGS5 MMP9 MCAM TAGLN CARMN ACTA2 mural; his c6 Vascular 90%
+cpm_tn_e4,9,Vascular,VCAN C7 LUM with RGS5 MMP9 PDGFRB EDNRA NOTCH3 vessel-wall; Vascular 50% ECM_like 23%
+cpm_tn_e4,10,T,TRAC CCL5 SAMD3 NKG7 CD3D GZMB; his c9 T 74%
+cpm_tn_e4,11,Malig.cand,KPNA2 UBE2C TROAP PLK1 CDC20 MKI67 mitotic cycling; his c11 Malig.cand 82%
+cpm_tn_e4,12,TAM,62 reads but all DEG myeloid CD74 HLA-DRA FCGBP C3 C1QC; as his low-read c13 TAM (TAM 31% TAM_ECM-mixed 25%)
+cpm_tn_e4,13,ECM_like,MMP1 ELOVL5 CXCL8 PLAUR remodeling; his c10 ECM_like 73%
+cpm_tn_e4,14,Vascular,VWF PLVAP EGFL7 PECAM1 KDR CDH5 endothelial; his c12 Vascular 95%
+cpm_tn_e4,15,Malig.cand,SPP1 SCD FABP7 PTPRZ1 GFAP mixed glial; his c14 Malig.cand 77%
+cpm_tn_e4,16,TAM,SPP1 APOE HMOX1 APOC1 GPNMB LYZ; his c15 TAM 89%
+cpm_v2_e4,0,Malig.cand,POSTN COL12A1 MEOX2 BMP5 EGFR collagen-rich program; his c0 Malig.cand 68%
+cpm_v2_e4,1,unresolved,87 reads only weak COL1A1 COL1A2 COL3A1; as his c1 low-complexity unresolved (Malig.cand 43% unresolved 28%)
+cpm_v2_e4,2,TAM,HLA-DRA CD74 C1QC STAB1 CIITA MSR1 strong; his c4 TAM 68%
+cpm_v2_e4,3,TAM_ECM-mixed,weak CD74 HLA-DRA C1QC F13A1 plus STAT1 HLA-B on ECM background; TAM_ECM-mixed 44% ECM_like 23%
+cpm_v2_e4,4,Malig.cand,H1-3 H4C1 ANLN RRM2 ATAD2 replication cycling; his c7 Malig.cand 73%
+cpm_v2_e4,5,unresolved,33 reads no DEG; Malig.cand 32% unresolved 27%
+cpm_v2_e4,6,unresolved,86 reads scattered NME7 FHL2 ZNF331 DGKE; his c5 unresolved 86%
+cpm_v2_e4,7,ECM_like,SERPINE1 TIMP1 MMP1 PLAUR ELOVL5 remodeling; his c10 ECM_like 55%
+cpm_v2_e4,8,Vascular,RGS5 MMP9 MCAM TAGLN CARMN ACTA2 mural; his c6 Vascular 91%
+cpm_v2_e4,9,T,TRAC CCL5 SAMD3 NKG7 CD3D GZMB; his c9 T 73%
+cpm_v2_e4,10,TAM,64 reads but all DEG myeloid CD74 FCGBP HLA-DRA C3 C1QC; as his low-read c13 TAM (TAM 31% TAM_ECM-mixed 26%)
+cpm_v2_e4,11,Vascular,VCAN C7 LUM with RGS5 MMP9 PDGFRB EDNRA NOTCH3 vessel-wall; Vascular 51% ECM_like 22%
+cpm_v2_e4,12,Vascular,GDF15 VEGFA NDRG1 ADM SLC2A3 PDGFRB stress program; his c3 Vascular 72%
+cpm_v2_e4,13,Malig.cand,KPNA2 UBE2C TROAP PLK1 CDC20 MKI67 mitotic cycling; his c11 Malig.cand 80%
+cpm_v2_e4,14,Vascular,VWF PLVAP EGFL7 PECAM1 KDR CDH5 endothelial; his c12 Vascular 96%
+cpm_v2_e4,15,Malig.cand,SPP1 SCD FABP7 PTPRZ1 GFAP mixed glial; his c14 Malig.cand 76%
+cpm_v2_e4,16,TAM,SPP1 APOE HMOX1 APOC1 GPNMB LYZ; his c15 TAM 90%
+cpm_v2_e4,17,TAM_ECM-mixed,C1QC FCGBP CD74 myeloid plus CDK1 MKI67 cycling; his c2 TAM_ECM-mixed 68%
+cpm_v2_e4,18,unresolved,2 cells no DEG; tie TAM_ECM-mixed 50% ECM_like 50%

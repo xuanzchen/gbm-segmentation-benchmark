@@ -1,0 +1,95 @@
+arm,cluster,label,reason
+linsize,0,Malig.cand,POSTN CDK6 KLHDC8A PTPRZ1 mixed glial tumour; his Malig.cand 85% (his c0)
+linsize,1,Malig.cand,CAMK2A ITGA3 NT5E CALB1 IGF2BP2; his Malig.cand 65% (his c3)
+linsize,2,Malig.cand,293 reads weak POSTN PTPRZ1 CHI3L1 CLU; tumour with no majority (Malig.cand 49% + Malig.cand.low 29%)
+linsize,3,TAM,STAB1 SLC11A1 CD163 FPR1 C3; his TAM 78%
+linsize,4,TAM,GPNMB MS4A7 LGMN C1QC HLA-DMB; his TAM 87%
+linsize,5,OPC_like,COL20A1 AGT BCAN LHFPL3 OLIG1; his OPC_like 86%
+linsize,6,TAM,256 reads weak C3 HLA-DRA CD74 C1QC; his TAM 61% (as his c7)
+linsize,7,Malig.cand,LOX IGFBP3 VEGFA NDRG1 hypoxia; his Malig.cand 96%
+linsize,8,T,TRAC CCL5 IL32 CD3D CD8A; his T 79%
+linsize,9,Malig.cand,GYPC CHI3L1 CDKN2A GFAP; his Malig.cand 73% (his c9)
+linsize,10,AC_like,EFEMP1 CCN1 SPARCL1 AQP4; his AC_like 77%
+linsize,11,Vascular,COL1A1 FN1 PDGFRB CARMN NOTCH3 mural; his Vascular 92%
+linsize,12,Malig.cand,ANLN MKI67 UBE2C cycling; his Malig.cand 89% (his c15)
+linsize,13,ECM_like,APOD DCN MGP C7; his ECM_like 83%
+linsize,14,ECM_like,COL1A1 COL3A1 LUM TRIB3; his ECM_like 76%
+linsize,15,Vascular,VWF HSPG2 EGFL7 PECAM1 endothelial; his Vascular 91%
+linsize,16,OLG,TF PLP1 MAG CLDN11 MOG; his OLG 81%
+linsize,17,unresolved,IVD ISG20 GATA3 IGHD scattered; his unresolved 73% (his c18)
+linsize,18,Plasma,IGKC IGHA1 IGHG2 JCHAIN plus B genes MS4A1 BLK; borrowed split Plasma 36% ECM_like 35%
+linsize,19,OPC_like,COL20A1 AGT BCAN + MKI67 RRM2 cycling; his OPC_like 94% (his c19)
+linsize,20,Vascular,MYH11 TAGLN ACTA2 contractile mural; his Vascular 99%
+linsize,21,unresolved,AQP3 ISG15 PLAU interferon/stress; his unresolved 91% (his c22)
+comseg,0,Malig.cand,364 reads weak POSTN CLU ITGA3 PYGB tumour; no majority (Malig.cand 49% + Malig.cand.low 23%)
+comseg,1,Malig.cand,CDK6 POSTN KLHDC8A PTPRZ1; his Malig.cand 83%
+comseg,2,TAM,GPNMB MS4A7 LGMN C1QC HLA class II; his TAM 83%
+comseg,3,TAM,250 reads weak C3 HLA-DRA C1QC CD74; TAM 49% plurality; same population as linsize c6
+comseg,4,Malig.cand,CAMK2A ITGA3 IGF2BP2 CALB1; his Malig.cand 75%
+comseg,5,TAM,C3 CD163 STAB1 SLC11A1 FPR1; his TAM 72%
+comseg,6,OPC_like,COL20A1 AGT LHFPL3 BCAN OLIG1; his OPC_like 83%
+comseg,7,T,TRAC CCL5 IL32 CD3D CD8A; his T 73%
+comseg,8,Malig.cand,GYPC CHI3L1 CDKN2A GFAP; his Malig.cand 70%
+comseg,9,Malig.cand,LOX IGFBP3 VEGFA NDRG1 hypoxia; his Malig.cand 96%
+comseg,10,Vascular,FN1 COL1A1 PDGFRB CARMN NOTCH3 mural; his Vascular 87%
+comseg,11,ECM_like,APOD DCN MGP C7; his ECM_like 78%
+comseg,12,unresolved,115 reads no DEG; borrowed scattered (Malig.cand 44% TAM 13%)
+comseg,13,AC_like,EFEMP1 CCN1 SPARCL1 AQP4; his AC_like 72%
+comseg,14,Malig.cand,ANLN MKI67 UBE2C cycling; his Malig.cand 82%
+comseg,15,Vascular,VWF HSPG2 EGFL7 PECAM1 endothelial; his Vascular 89%
+comseg,16,OLG,TF PLP1 MAG CLDN11 MOG; his OLG 75%
+comseg,17,ECM_like,COL1A1 COL3A1 LUM TRIB3; his ECM_like 73%
+comseg,18,TAM,LYZ HSPA6 IFI30 FCGR2B CIITA monocyte-like; his TAM 69%
+comseg,19,TAM,HMOX1 TGFBI CTSL CD163 GPNMB; his TAM 67%
+comseg,20,Plasma,IGKC IGHA1 IGHG2 JCHAIN plus B genes MS4A1 BLK; borrowed split ECM_like 38% Plasma 26%
+comseg,21,unresolved,IVD ISG20 GATA3 IGHD scattered; his unresolved 78%
+comseg,22,OPC_like,COL20A1 AGT LHFPL3 + RRM2 MKI67 cycling; his OPC_like 92%
+comseg,23,Vascular,TAGLN ACTA2 MYH11 contractile mural; his Vascular 97%
+comseg,24,unresolved,AQP3 PLAU ISG15 interferon/stress; his unresolved 82%
+cpm_tn_e4,0,Malig.cand,244 reads weak POSTN CLU CHI3L1 tumour; no majority (Malig.cand 49% + Malig.cand.low 23%)
+cpm_tn_e4,1,Malig.cand,POSTN CDK6 PTPRZ1 SPRY2; his Malig.cand 82%
+cpm_tn_e4,2,Malig.cand,CAMK2A ITGA3 NT5E IGF2BP2 CALB1; his Malig.cand 67%
+cpm_tn_e4,3,TAM,170 reads weak C3 C1QC HLA-DRA CD74; TAM 49% plurality; same population as linsize c6
+cpm_tn_e4,4,TAM,GPNMB MS4A7 LGMN C1QC; his TAM 84%
+cpm_tn_e4,5,TAM,STAB1 SLC11A1 CD163 C3; his TAM 77%
+cpm_tn_e4,6,OPC_like,COL20A1 AGT BCAN LHFPL3 OLIG1; his OPC_like 79%
+cpm_tn_e4,7,Malig.cand,GYPC CHI3L1 GFAP CDKN2A; his Malig.cand 63%
+cpm_tn_e4,8,unresolved,60 reads no DEG; borrowed scattered (Malig.cand 47% TAM 14%)
+cpm_tn_e4,9,T,TRAC CCL5 IL32 CD3D; his T 72%
+cpm_tn_e4,10,Malig.cand,LOX IGFBP3 VEGFA NDRG1 hypoxia; his Malig.cand 96%
+cpm_tn_e4,11,ECM_like,COL1A1 COL3A1 FN1 LUM TRIB3; his ECM_like 59%
+cpm_tn_e4,12,Vascular,FN1 COL4A1 PDGFRB CARMN ACTA2 mural; his Vascular 88%
+cpm_tn_e4,13,AC_like,EFEMP1 CCN1 SPARCL1 AQP4; his AC_like 70%
+cpm_tn_e4,14,ECM_like,APOD DCN MGP C7; his ECM_like 78%
+cpm_tn_e4,15,Vascular,VWF HSPG2 EGFL7 PECAM1 endothelial; his Vascular 84%
+cpm_tn_e4,16,Malig.cand,ANLN MKI67 UBE2C cycling; his Malig.cand 83%
+cpm_tn_e4,17,OLG,TF PLP1 MAG CLDN11 MOG; his OLG 75%
+cpm_tn_e4,18,TAM,HSPA6 SLC2A3 LYZ IFI30 FCGR2B; his TAM 62%
+cpm_tn_e4,19,Plasma,IGKC IGHA1 IGHG2 JCHAIN plus B genes; borrowed split ECM_like 29% Plasma 27%
+cpm_tn_e4,20,unresolved,IVD ATG12 ISG20 GATA3 scattered; his unresolved 75%
+cpm_tn_e4,21,OPC_like,COL20A1 AGT + RRM2 MKI67 cycling; his OPC_like 95%
+cpm_tn_e4,22,unresolved,ISG15 PLAU AQP3 interferon/stress; his unresolved 74%
+cpm_v2_e4,0,Malig.cand,231 reads weak POSTN CLU ITGA3 PYGB tumour; no majority (Malig.cand 44% + Malig.cand.low 24%)
+cpm_v2_e4,1,Malig.cand,POSTN CDK6 PTPRZ1 KLHDC8A; his Malig.cand 80%
+cpm_v2_e4,2,TAM,171 reads weak C3 C1QC HLA-DRA CD74; TAM 49% plurality; same population as linsize c6
+cpm_v2_e4,3,Malig.cand,CAMK2A ITGA3 IGF2BP2 NT5E CALB1; his Malig.cand 70%
+cpm_v2_e4,4,TAM,GPNMB MS4A7 LGMN C1QC; his TAM 84%
+cpm_v2_e4,5,TAM,STAB1 SLC11A1 CD163 HMOX1; his TAM 76%
+cpm_v2_e4,6,OPC_like,COL20A1 AGT BCAN LHFPL3 OLIG1; his OPC_like 81%
+cpm_v2_e4,7,unresolved,56 reads no DEG; borrowed scattered (Malig.cand 39% OPC_like 15% TAM 14%)
+cpm_v2_e4,8,ECM_like,APOD DCN COL3A1 MGP COL1A1; his ECM_like 76%
+cpm_v2_e4,9,T,TRAC CCL5 IL32 CD3D; his T 71%
+cpm_v2_e4,10,Malig.cand,GYPC CHI3L1 CDKN2A ESCO2; his Malig.cand 69%
+cpm_v2_e4,11,AC_like,EFEMP1 CCN1 SPARCL1 AQP4; his AC_like 60%
+cpm_v2_e4,12,Malig.cand,LOX IGFBP3 VEGFA NDRG1 hypoxia; his Malig.cand 95%
+cpm_v2_e4,13,Vascular,FN1 COL1A1 COL4A1 PDGFRB CARMN mural; his Vascular 81%
+cpm_v2_e4,14,Vascular,VWF HSPG2 EGFL7 PECAM1 endothelial; his Vascular 83%
+cpm_v2_e4,15,Malig.cand,ANLN UBE2C MKI67 cycling; his Malig.cand 82%
+cpm_v2_e4,16,OLG,TF PLP1 MAG CLDN11 SOX10; his OLG 74%
+cpm_v2_e4,17,TAM,HSPA6 LYZ SLC2A3 IFI30 FCGR2B; his TAM 61%
+cpm_v2_e4,18,Plasma,IGKC IGHA1 IGHG2 JCHAIN plus B genes; borrowed split ECM_like 34% Plasma 25%
+cpm_v2_e4,19,unresolved,IVD ISG20 ATG12 GATA3 scattered; his unresolved 72%
+cpm_v2_e4,20,ECM_like,COL1A1 COL3A1 FN1 BGN lead; myeloid HLA-DRB1 LYZ secondary; his ECM_like 63%
+cpm_v2_e4,21,OPC_like,COL20A1 AGT + RRM2 MKI67 cycling; his OPC_like 91%
+cpm_v2_e4,22,Vascular,TAGLN ACTA2 MYL9 MYH11 contractile mural; his Vascular 92%
+cpm_v2_e4,23,unresolved,PLAU ISG15 AQP3 interferon/stress; his unresolved 87%

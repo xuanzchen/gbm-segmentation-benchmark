@@ -1,0 +1,99 @@
+arm,cluster,label,reason
+linsize,0,AC_like,ID3 AQP4 ATP1B2 CRYAB CLU GFAP AGT astrocytic program; borrowed split OPC_like 44% AC_like 36%
+linsize,1,NPC_like,CELF4 DLX5 ST18 DCX SOX11; his NPC_like 62%
+linsize,2,OPC_like,PDGFRA SPON2 OLIG1 OLIG2 COL20A1; his OPC_like 72%
+linsize,3,unresolved,94 reads no DEG; as his c8
+linsize,4,OPC_like,RRM2 CENPU histone S-phase cycling; his OPC_like 82% (his c2)
+linsize,5,Malig.cand,CENPF MKI67 CCNB2 UBE2C mitotic; his Malig.cand 71% (his c5)
+linsize,6,OLG,PLP1 MBP CLDN11 BCAS1 ENPP6; his OLG 58%
+linsize,7,AC_like,AQP4 TGFB2 SPARCL1 AGT GJA1; his AC_like 87%
+linsize,8,Malig.cand,VGF VEGFA TNFRSF12A NDRG1 stress; his Malig.cand 84%
+linsize,9,Vascular,FN1 COL4A1 RGS5 PDGFRB CARMN mural; his Vascular 89%
+linsize,10,Malig.cand,NDRG1 ADM SLC2A1 CIDEA hypoxia; his Malig.cand 91%
+linsize,11,OPC_like,192 reads weak histone/cycling genes; his OPC_like 62% (low-complexity like his c3)
+linsize,12,unresolved,SMAD3 IL2RG IL27RA IGHD scattered signal; as his c12
+linsize,13,Malig.cand,VEGFA IGFBP2 SULF2 PGK1 hypoxia; his Malig.cand 80% (his c7)
+linsize,14,Malig.cand,IGFBP3 TNC PDPN hypoxia-ECM; his Malig.cand 86% (his c14)
+linsize,15,TAM,SPP1 HMOX1 PLIN2 GPNMB CD68; his TAM 79%
+linsize,16,Vascular,PECAM1 ESM1 KDR VWF endothelial; his Vascular 98%
+linsize,17,Malig.cand,HSPA6 DNAJB1 HSPB1 heat shock; his Malig.cand 90%
+linsize,18,TAM,FCGBP SPP1 C1QC C3 CD163; his TAM 72%
+linsize,19,TAM,HLA-DRA CD74 C1QC STAB1; his TAM 85%
+linsize,20,Malig.cand,UPP1 PTGDS GDF15 SLC2A1 tumour stress with weak GPNMB/CD68; his Malig.cand 90%
+comseg,0,NPC_like,CELF4 DLX5 ST18 DCX; his NPC_like 60%
+comseg,1,unresolved,122 reads no DEG; borrowed OPC_like 54% but no profile (as his c8)
+comseg,2,AC_like,228 reads CRYAB GFAP CLU AQP4 ID3 FAM107A (= his c11 profile); borrowed OPC_like 36% AC_like 35%
+comseg,3,unresolved,52 reads no DEG; as his c8
+comseg,4,OPC_like,RRM2 CENPU histone S-phase cycling; his OPC_like 77% (his c2)
+comseg,5,Malig.cand,VEGFA VGF IGFBP2 PGK1 hypoxia; his Malig.cand 82%
+comseg,6,OPC_like,SOX6 DLL3 SOX10 COL20A1 OLIG2; his OPC_like 62%
+comseg,7,AC_like,AQP4 TGFB2 SPARCL1 AGT GJA1; his AC_like 79%
+comseg,8,Malig.cand,CENPF MKI67 CCNB2 mitotic; his Malig.cand 67%
+comseg,9,AC_like,ATP1B2 ID3 TTYH1 CLU AGT AQP4 SLC1A3 astrocytic; borrowed OPC_like 47% AC_like 31%
+comseg,10,unresolved,SMAD3 IL2RG IL27RA IGHD scattered signal; same population as his c12 (unresolved 38% Malig.cand 37%)
+comseg,11,Vascular,FN1 COL4A1 RGS5 PDGFRB CARMN mural; his Vascular 88%
+comseg,12,Malig.cand,NDRG1 ADM SLC2A1 CIDEA hypoxia; his Malig.cand 89%
+comseg,13,OLG,MBP PLP1 CLDN11 BCAS1; his OLG 63%
+comseg,14,NPC_like,122 reads but clear DLX5 CELF4 ST18 DCX; borrowed NPC_like 44%
+comseg,15,OPC_like,SPON2 PDGFRA PTPRZ1 OLIG1; his OPC_like 68%
+comseg,16,TAM,SPP1 PLIN2 HMOX1 GPNMB; his TAM 74%
+comseg,17,Malig.cand,IGFBP3 TNC PDPN SERPINE1 hypoxia-ECM; his Malig.cand 90%
+comseg,18,Malig.cand,PTGDS ANGPTL2 UPP1 SCD tumour program; his Malig.cand 83%
+comseg,19,Vascular,PECAM1 ESM1 KDR VWF endothelial; his Vascular 95%
+comseg,20,Malig.cand,HSPA6 DNAJB1 HSPH1 heat shock; his Malig.cand 84%
+comseg,21,TAM,HLA-DRA CD74 C1QC STAB1; his TAM 75%
+comseg,22,TAM,FCGBP SPP1 C1QC C3 CD163; his TAM 66%
+cpm_tn_e4,0,NPC_like,CELF4 DLX5 ST18 DCX; his NPC_like 64%
+cpm_tn_e4,1,OPC_like,SOX6 SOX10 COL20A1 DLL3 OLIG2; his OPC_like 61%
+cpm_tn_e4,2,OPC_like,RRM2 CENPU histone S-phase cycling; his OPC_like 77% (his c2)
+cpm_tn_e4,3,AC_like,ID3 ATP1B2 CLU AQP4 AGT astrocytic; borrowed OPC_like 45% AC_like 34%
+cpm_tn_e4,4,unresolved,103 reads no DEG; as his c8
+cpm_tn_e4,5,AC_like,131 reads CRYAB GFAP CLU AQP4 TGFB2 (= his c11 profile); borrowed AC_like 36% OPC_like 30%
+cpm_tn_e4,6,unresolved,28 reads no DEG; as his c8
+cpm_tn_e4,7,Malig.cand,VGF VEGFA IGFBP2 PGK1 hypoxia; his Malig.cand 84%
+cpm_tn_e4,8,Malig.cand.low,98 reads weak VEGFA NDRG1 PCNT ENO2 hypoxia; his Malig.cand 72%
+cpm_tn_e4,9,AC_like,AQP4 TGFB2 SPARCL1 AGT GJA1; his AC_like 83%
+cpm_tn_e4,10,unresolved,72 reads no DEG; borrowed OPC_like 48%
+cpm_tn_e4,11,Malig.cand,NDRG1 IGFBP3 ADM SLC2A1 hypoxia; his Malig.cand 93%
+cpm_tn_e4,12,Malig.cand,CENPF MKI67 CCNB2 PLK1 mitotic; his Malig.cand 71%
+cpm_tn_e4,13,OPC_like,SPON2 PDGFRA PTPRZ1 OLIG1; his OPC_like 69%
+cpm_tn_e4,14,Vascular,FN1 COL4A1 PDGFRB RGS5 CARMN mural; his Vascular 92%
+cpm_tn_e4,15,OLG,PLP1 MBP CLDN11 BCAS1; his OLG 62%
+cpm_tn_e4,16,unresolved,SMAD3 IL2RG IL27RA IGHD scattered signal; same population as his c12 (Malig.cand 42% unresolved 39%)
+cpm_tn_e4,17,TAM,SPP1 HMOX1 PLIN2 GPNMB; his TAM 74%
+cpm_tn_e4,18,Vascular,136 reads COL4A1 FN1 HSPG2 PECAM1 RGS5; his Vascular 74%
+cpm_tn_e4,19,Malig.cand,PTGDS ANGPTL2 SCD GPNMB tumour program; his Malig.cand 81%
+cpm_tn_e4,20,TAM,FCGBP SPP1 C1QC C3 CD163; his TAM 65%
+cpm_tn_e4,21,unresolved,65 reads SMAD3 PPCS IL27RA only; as his c12
+cpm_tn_e4,22,Vascular,PECAM1 ESM1 ANGPT2 KDR endothelial; his Vascular 98%
+cpm_tn_e4,23,Malig.cand,HSPA6 DNAJB1 HSPH1 heat shock; his Malig.cand 88%
+cpm_tn_e4,24,TAM,HLA-DRA CD74 C1QC STAB1; his TAM 80%
+cpm_tn_e4,25,unresolved,33 reads weak heat-shock genes only; very low complexity (Malig.cand 42%)
+cpm_v2_e4,0,OPC_like,SOX6 LHFPL3 SOX10 DLL3 COL20A1; his OPC_like 59%
+cpm_v2_e4,1,OPC_like,RRM2 CENPU histone S-phase cycling; his OPC_like 77% (his c2)
+cpm_v2_e4,2,AC_like,114 reads GFAP CRYAB CLU AQP4 (= his c11 profile); borrowed AC_like 32% OPC_like 32%
+cpm_v2_e4,3,NPC_like,CELF4 DLX5 ST18 DCX; his NPC_like 63%
+cpm_v2_e4,4,unresolved,27 reads no DEG; as his c8
+cpm_v2_e4,5,AC_like,ATP1B2 ID3 CLU TTYH1 AQP4 AGT astrocytic; borrowed OPC_like 44% AC_like 34%
+cpm_v2_e4,6,Malig.cand,VEGFA VGF IGFBP2 PGK1 hypoxia; his Malig.cand 85%
+cpm_v2_e4,7,unresolved,58 reads no DEG; borrowed OPC_like 48%
+cpm_v2_e4,8,AC_like,AQP4 TGFB2 SPARCL1 AGT GJA1; his AC_like 80%
+cpm_v2_e4,9,NPC_like,95 reads but clear CELF4 DLX5 ST18 DCX; borrowed NPC_like 37%
+cpm_v2_e4,10,Malig.cand,CENPF MKI67 CCNB2 mitotic; his Malig.cand 66%
+cpm_v2_e4,11,Malig.cand.low,78 reads weak VEGFA NDRG1 VGF hypoxia; his Malig.cand 66%
+cpm_v2_e4,12,Malig.cand,NDRG1 SLC2A1 ADM CIDEA hypoxia; his Malig.cand 90%
+cpm_v2_e4,13,Vascular,FN1 COL4A1 PDGFRB RGS5 CARMN mural; his Vascular 91%
+cpm_v2_e4,14,Malig.cand,IGFBP3 TNC PDPN hypoxia-ECM; his Malig.cand 88%
+cpm_v2_e4,15,OLG,PLP1 MBP CLDN11 BCAS1; his OLG 66%
+cpm_v2_e4,16,unresolved,SMAD3 IL2RG IL27RA IGHD scattered signal; as his c12
+cpm_v2_e4,17,Vascular,111 reads COL4A1 FN1 RGS5 PECAM1; his Vascular 71%
+cpm_v2_e4,18,unresolved,71 reads SMAD3 PPCS IL27RA only; as his c12
+cpm_v2_e4,19,TAM,192 reads SPP1 FCGBP C1QC C3 CD163; his TAM 56%
+cpm_v2_e4,20,TAM,SPP1 PLIN2 HMOX1 GPNMB; his TAM 77%
+cpm_v2_e4,21,OPC_like,SPON2 PDGFRA PTPRZ1 OLIG1; his OPC_like 68%
+cpm_v2_e4,22,Vascular,PECAM1 ESM1 ANGPT2 KDR endothelial; his Vascular 98%
+cpm_v2_e4,23,TAM,HLA-DRA CD74 C1QC STAB1; his TAM 82%
+cpm_v2_e4,24,OLG_like,62 reads MBP PLP1 CLDN11 low-read oligodendrocytes; borrowed OPC_like 36% OLG 23%
+cpm_v2_e4,25,Malig.cand,HSPA6 DNAJB1 HSPB1 heat shock; his Malig.cand 87%
+cpm_v2_e4,26,Malig.cand,UPP1 PTGDS GPNMB GDF15 tumour stress; his Malig.cand 82%
+cpm_v2_e4,27,unresolved,39 reads weak heat-shock genes only; very low complexity (Malig.cand 39%)

@@ -1,0 +1,50 @@
+arm,cluster,label,reason
+linsize,0,Malig.cand,VEGFA NDRG1 ADM SLC2A1 HILPDA hypoxia program; his c0 Malig.cand 87%
+linsize,1,AC_like,AQP4 ID3 TGFB2 AGT ATP1B2 SPARCL1; his AC_like 77%
+linsize,2,unresolved,92 reads no DEG; as his c3 low-complexity unresolved (no label has half)
+linsize,3,OPC_like,SOX10 SOX6 COL20A1 OLIG2 PDGFRA OPC-like half of his c2; his Malig.cand 73% (labelled by program 2026-11-27: user)
+linsize,4,OPC_like,MKI67 CENPF NUSAP1 cycling on OPC background; his c4 OPC_like 79%
+linsize,5,NPC_like,CELF4 DLX5 DCX SOX11 NPC-like half of his c2; his Malig.cand 80% (labelled by program)
+linsize,6,Microglia,FCGBP C1QC C3 CD163 CX3CR1; his c7 Microglia 62%
+linsize,7,TAM,PLIN2 CXCL8 HMOX1 SPP1 GPNMB; his c6 TAM 80%
+linsize,8,Vascular,FN1 COL4A1 COL1A1 PDGFRB RGS5 CARMN mural/matrix; his Vascular 97%
+linsize,9,Vascular,HSPG2 ANGPT2 VWF PECAM1 ESM1 KDR endothelial; his Vascular 99%
+linsize,10,OLG,PLP1 CERCAM MAG TF MOG CLDN11; his OLG 89%
+linsize,11,Vascular,ABCG2 VWF RGS5 MFSD2A ABCB1 endothelial; his c9 Vascular 94%
+comseg,0,Malig.cand,VEGFA NDRG1 ENO2 ADM SLC2A1 DDIT3 hypoxia program; his Malig.cand 83%
+comseg,1,AC_like,AQP4 ID3 ATP1B2 TGFB2 AGT GFAP; his AC_like 65%
+comseg,2,unresolved,81 reads no DEG; as his c3 low-complexity unresolved (no label has half)
+comseg,3,TAM,SPP1 FCGBP C1QC CD74 HMOX1 PLIN2 CD163 merged myeloid; his TAM 42% Microglia 35%
+comseg,4,Malig.cand,CHI3L1 IGFBP3 SOD2 TNC PDPN MES-like tumour; his Malig.cand 71%
+comseg,5,OPC_like,CENPF MKI67 NUSAP1 cycling on OPC background; his c4 OPC_like 73%
+comseg,6,OPC_like,COL20A1 SOX6 SOX10 OLIG2 PDGFRA OPC-like half of his c2; his Malig.cand 73% (labelled by program)
+comseg,7,Vascular,COL4A1 FN1 COL1A1 PDGFRB VWF RGS5; his Vascular 98%
+comseg,8,NPC_like,CELF4 DLX5 GPC2 DCX SOX11 NPC-like half of his c2; his Malig.cand 78% (labelled by program)
+comseg,9,OLG,PLP1 CERCAM MAG TF CLDN11 MOG; his OLG 86%
+comseg,10,Vascular,ABCG2 VWF RGS5 MFSD2A ABCB1 endothelial; his Vascular 91%
+comseg,11,T,TRAC CCL5 IL2RB CD3D GNLY; his T 60%
+cpm_tn_e4,0,Malig.cand,VEGFA NDRG1 IGFBP3 ADM SLC2A1 hypoxia program; his Malig.cand 85%
+cpm_tn_e4,1,OPC_like,weaker SOX10 OLIG2 BCAN PTPRZ1 OPC-like signal 315 reads; his Malig.cand 51% (labelled by program)
+cpm_tn_e4,2,unresolved,44 reads no DEG; as his c3 low-complexity unresolved (no label has half)
+cpm_tn_e4,3,AC_like,AQP4 TGFB2 SPARCL1 CLU AGT; his AC_like 81%
+cpm_tn_e4,4,TAM,SPP1 FCGBP C1QC CD74 PLIN2 HMOX1 merged myeloid; his TAM 42% Microglia 36%
+cpm_tn_e4,5,OPC_like,CENPF MKI67 NUSAP1 cycling on OPC background; his c4 OPC_like 79%
+cpm_tn_e4,6,NPC_like,CELF4 DLX5 GPC2 SOX11 DCX NPC-like half of his c2; his Malig.cand 81% (labelled by program)
+cpm_tn_e4,7,Vascular,FN1 COL4A1 COL1A1 PDGFRB CARMN RGS5 mural/matrix; his Vascular 95%
+cpm_tn_e4,8,Vascular,HSPG2 ANGPT2 PECAM1 VWF ESM1 KDR endothelial; his Vascular 98%
+cpm_tn_e4,9,OLG,PLP1 CERCAM MAG TF CLDN11 MOG; his OLG 86%
+cpm_tn_e4,10,Vascular,ABCG2 VWF RGS5 MFSD2A ABCB1 endothelial; his Vascular 94%
+cpm_tn_e4,11,T,TRAC CCL5 IL2RB CD3D GNLY; his T 60%
+cpm_v2_e4,0,Malig.cand,VEGFA NDRG1 ADM IGFBP3 SLC2A1 hypoxia program; his Malig.cand 84%
+cpm_v2_e4,1,AC_like,AQP4 TGFB2 SPARCL1 CLU AGT; his AC_like 81%
+cpm_v2_e4,2,unresolved,40 reads no DEG; as his c3 low-complexity unresolved (no label has half)
+cpm_v2_e4,3,Malig.cand.low,176 reads; only nonspecific glial GFAP GPM6A BCAN CDK4 (87/76); tumour borrowed (Malig.cand 36% AC_like 28% OPC_like 17%) no profile
+cpm_v2_e4,4,TAM,SPP1 FCGBP C1QC CD74 PLIN2 HMOX1 merged myeloid; his TAM 41% Microglia 35%
+cpm_v2_e4,5,OPC_like,MKI67 CENPF NUSAP1 cycling on OPC background; his c4 OPC_like 79%
+cpm_v2_e4,6,OPC_like,SOX6 SOX10 COL20A1 OLIG2 PDGFRA OPC-like half of his c2; his Malig.cand 75% (labelled by program)
+cpm_v2_e4,7,NPC_like,CELF4 DLX5 GPC2 DCX SOX11 NPC-like half of his c2; his Malig.cand 80% (labelled by program)
+cpm_v2_e4,8,Vascular,FN1 COL4A1 COL1A1 PDGFRB CARMN RGS5 mural/matrix; his Vascular 96%
+cpm_v2_e4,9,Vascular,HSPG2 ANGPT2 PECAM1 VWF ESM1 KDR endothelial; his Vascular 99%
+cpm_v2_e4,10,OLG,PLP1 CERCAM MAG TF CLDN11 MOG; his OLG 87%
+cpm_v2_e4,11,Vascular,ABCG2 VWF A2M RGS5 MFSD2A endothelial; his Vascular 93%
+cpm_v2_e4,12,T,TRAC CCL5 IL2RB CD3D GZMB GNLY; his T 59%

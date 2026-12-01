@@ -1,0 +1,12 @@
+--- r002_cluster.R
++++ r002_cluster.R
+@@ -261,7 +261,8 @@
+   for (perplexity in tsne_grid) {
+     message("tSNE: dims=", dims, " | perplexity=", perplexity)
+     obj <- RunTSNE(obj, reduction = pca_reduction, dims = dims_use,
+-                   reduction.name = tsne_reduction, perplexity = perplexity, seed.use = args$random_seed)
++                   reduction.name = tsne_reduction, perplexity = perplexity, seed.use = args$random_seed,
++                   check_duplicates = FALSE)  # segbench patch: identical low-read Cellpose cells
+     tsne_coordinates[[as.character(perplexity)]] <- Embeddings(obj, reduction = tsne_reduction)
+   }
+   for (umap_neighbors in umap_neighbor_grid) {

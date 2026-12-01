@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GBM read reassignment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* The read-reassignment results on their own page (2026-11-28): 1 the other-type marker share per family (the table of
+   the meeting page's part 4), 2 a dot plot of every cluster x the labmate's marker table, before and after, per method.
+   Data: <S>/reassign/eval.json via viewer/build_reassign.sh (embedded, or reassign_view.json next to it). */
+:root {
+  --bg: #f3f4f1; --surface: #ffffff; --ink: #1c2226; --ink2: #48535a; --muted: #7d878c; --line: #dde0dc;
+  --chip: #e9ebe7; --active: #1c2226; --active-ink: #f6f7f4; --focus: #2f6fb0; --dim: #d9dcd8;
+  --band: rgba(47, 111, 176, 0.10); --good: #1d7a4f; --warn: #b4561b;
+  --seq0: #dfeaf8; --seq1: #5f9de4; --seq2: #153d78; --zneg: #3b6fb6; --zpos: #c0392b;
+  --f-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121619; --surface: #1a1f23; --ink: #e6eaeb; --ink2: #b3bcc1; --muted: #879298; --line: #2b3237;
+    --chip: #232a2f; --active: #e6eaeb; --active-ink: #121619; --focus: #7fb4e6; --dim: #343c42;
+    --band: rgba(127, 180, 230, 0.14); --good: #5fc994; --warn: #f0a070;
+    --seq0: #23344b; --seq1: #3f87df; --seq2: #cfe5ff; --zneg: #5b8fd6; --zpos: #e2645c; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121619; --surface: #1a1f23; --ink: #e6eaeb; --ink2: #b3bcc1; --muted: #879298; --line: #2b3237;
+  --chip: #232a2f; --active: #e6eaeb; --active-ink: #121619; --focus: #7fb4e6; --dim: #343c42;
+  --band: rgba(127, 180, 230, 0.14); --good: #5fc994; --warn: #f0a070;
+  --seq0: #23344b; --seq1: #3f87df; --seq2: #cfe5ff; --zneg: #5b8fd6; --zpos: #e2645c; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.45; }
+.wrap { max-width: 1480px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+header.top .wrap { padding-block: 18px 14px; display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+h1 { font-size: 1.4rem; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { margin: 0; color: var(--ink2); max-width: 86ch; }
+.lang { font: 500 12px var(--f-ui); border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar .wrap { padding-block: 9px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.lab { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 500; }
+.ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--chip); border-radius: 7px; padding: 2px; gap: 2px; }
+.seg button, .chips button { font: 500 13px var(--f-ui); border: 0; background: transparent; color: var(--ink2); padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--active); color: var(--active-ink); }
+.seg button:hover:not([aria-pressed="true"]) { color: var(--ink); background: var(--line); }
+.seg button .tag { font-size: 10.5px; opacity: 0.7; margin-left: 3px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid var(--line); background: var(--surface); padding: 4px 9px; display: inline-flex; align-items: center; gap: 6px; }
+.chips button[aria-pressed="true"] { border-color: var(--active); background: var(--active); color: var(--active-ink); }
+.chips button .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.chips button .n { font: 400 11px var(--f-mono); opacity: 0.7; }
+button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+main { padding-block: 18px 48px; display: flex; flex-direction: column; gap: 22px; }
+section.part { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; scroll-margin-top: 64px; }
+.part-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.part-head .no { font: 600 12px var(--f-mono); color: var(--muted); }
+.part-head h2 { margin: 0; font-size: 1.05rem; font-weight: 600; }
+.part-head .q { color: var(--ink2); }
+.note { color: var(--ink2); font-size: 12.5px; max-width: 110ch; margin: 0; }
+.row-ctl { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; }
+.tbl-wrap { overflow-x: auto; }
+table.ov { border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 640px; }
+table.ov th, table.ov td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.ov th:first-child, table.ov td:first-child { text-align: left; }
+table.ov th { font-size: 12px; color: var(--ink2); font-weight: 600; }
+table.ov.rs td { min-width: 4.6rem; }
+table.ov.rs td .own { display: block; font-size: 10.5px; color: var(--muted); font-weight: 400; }
+table.ov.rs td .own.wk, table.ov.rs td.warnk { color: var(--warn); font-weight: 600; }
+table.ov.rs td.dn { color: var(--good); }
+table.ov.rs td.up { color: var(--warn); }
+table.ov.rs td.strong { font-weight: 600; }
+table.ov.rs td.m { color: var(--muted); }
+table.ov.rs tr.rs-base td { color: var(--ink2); background: var(--chip); }
+table.ov.rs td[data-m] { cursor: pointer; }
+table.ov.rs td[data-m]:hover { box-shadow: inset 0 0 0 1px var(--focus); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink2); align-items: center; }
+.legend .it { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend .sw { width: 11px; height: 11px; border-radius: 2px; flex: none; }
+.legend .m { color: var(--muted); font-size: 11px; }
+.legend svg { vertical-align: middle; flex: none; }
+.sbar { display: inline-block; width: 90px; height: 9px; border-radius: 2px; background: linear-gradient(90deg, var(--seq0), var(--seq1), var(--seq2)); vertical-align: middle; }
+.dp { overflow-x: auto; min-width: 0; padding-bottom: 4px; }
+.dp svg { display: block; }
+.dp svg text { user-select: none; }
+.tray { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.tray-sec { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+.tray-sec .lab { padding-top: 6px; }
+.small-btn { font: 500 12px var(--f-ui); border: 1px solid var(--line); background: var(--chip); color: var(--ink); border-radius: 5px; padding: 4px 10px; cursor: pointer; }
+.status { color: var(--ink2); padding: 30px 0; }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font-size: 12.5px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); max-width: 380px; font-variant-numeric: tabular-nums; }
+.tip .g { font-family: var(--f-mono); font-weight: 500; }
+.tip .m { color: var(--muted); }
+footer.notes { color: var(--ink2); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+footer.notes ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; max-width: 110ch; }
+footer.notes h2 { font-size: 13px; margin: 0; font-weight: 600; color: var(--ink); }
+@media (max-width: 760px) { .tray-sec { grid-template-columns: minmax(0, 1fr); gap: 4px; } .tray-sec .lab { padding-top: 0; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div style="min-width:0">
+      <h1 id="t-title"></h1>
+      <p class="lede" id="t-lede"></p>
+    </div>
+    <button class="lang" id="langBtn" type="button"></button>
+  </div>
+</header>
+<div class="bar">
+  <div class="wrap">
+    <div class="ctl"><span class="lab" id="t-base"></span><div class="seg" id="baseSeg"></div></div>
+  </div>
+</div>
+<main class="wrap">
+  <section class="part" id="p1">
+    <div class="part-head"><span class="no">1</span><h2 id="t-p1"></h2><span class="q" id="t-p1q"></span></div>
+    <div class="row-ctl">
+      <span class="lab" id="t-view"></span><div class="seg" id="viewSeg"></div>
+      <span class="lab" id="t-fam" hidden></span><div class="seg" id="famSeg" hidden></div>
+    </div>
+    <div class="tbl-wrap" id="rsTable"><div class="status">…</div></div>
+    <p class="note" id="rsNote"></p>
+  </section>
+  <section class="part" id="p2">
+    <div class="part-head"><span class="no">2</span><h2 id="t-p2"></h2><span class="q" id="t-p2q"></span></div>
+    <div class="row-ctl"><span class="lab" id="t-dpSample"></span><div class="seg" id="dpSampleSeg"></div></div>
+    <div class="row-ctl">
+      <span class="lab" id="t-dpMethod"></span><div class="seg" id="dpMethodSeg"></div>
+      <span class="lab" id="t-dpMode"></span><div class="seg" id="dpModeSeg"></div>
+      <span class="lab" id="t-dpRows"></span><div class="seg" id="dpRowsSeg"></div>
+    </div>
+    <div class="legend" id="dpLeg"></div>
+    <div class="dp" id="dpPlot"><div class="status">…</div></div>
+    <div class="tray" id="dpTray"></div>
+    <p class="note" id="dpNote"></p>
+  </section>
+  <footer class="notes" id="notes"></footer>
+</main>
+<div class="tip" id="tip" hidden></div>
+<!--DATA-->
+<script>
+(() => {
+"use strict";
+const TXT = {
+  en: {
+    doc: "GBM read reassignment",
+    title: "GBM read reassignment: five methods, before and after",
+    lede: "After segmentation, five methods move reads between cells: FastReseg, cellAdmix, ResolVI, MisTIC and SPLIT (SPLIT and MisTIC also drop some reads). Each ran on two segmentations: our ComSeg and the labmate's original ClusterMap result (R40). The cells, their labels and their clusters stay the same, so every cell type and every cluster can be compared before and after. 10 samples: 8 tumours, 2 normal (GBM010, GBM016).",
+    base: "Segmentation", bases: { comseg: "ComSeg", r40: "original R40" },
+    p1: "Other-type marker reads", p1q: "In the cells of each family, how much did the share of reads from other cell types' markers drop?",
+    view: "Show", views: { sum: "Summary over samples", sample: "Per sample" }, fam: "Family",
+    famName: { tumour: "Tumour", glia: "Normal glia", myeloid: "Myeloid", vascular: "Vascular", oligo: "Oligodendrocyte", neuron: "Neuron", immune: "Lymphoid / other immune", mixed: "Mixed", low: "Low quality / unresolved" },
+    linName: { glial: "glial / tumour", myeloid: "myeloid", vascular: "vascular", oligo: "oligodendrocyte", neuron: "neuron" },
+    cols: { method: "Method", n: "Samples with results", kept: "Reads kept" },
+    none: "No reassignment (baseline, %)", noneShort: "No reassignment", samples: "samples", kept: "reads kept", before: "before", after: "after",
+    notRun: "not run", cells: "cells", clusters: "clusters", normal: "normal",
+    p1n: (u, lin) => `Metric: of all reads in the cells of a family, the share from marker genes of the other lineages (${lin}). Summary: each cell is the change after reassignment in percentage points (negative = cleaner, green); the small figure is the samples where it went down / samples with results; the baseline row is the mean share without reassignment. FastReseg, ResolVI, MisTIC and SPLIT ran on all 10 samples; cellAdmix on 7 — we skipped it for GBM009, GBM019 and GBM024 because it takes 85–90% of the compute and changed little on the others — so its row averages those 7 samples only. Tumour comes from tumour samples only, normal glia from the two normal samples. Reads kept: the family's reads after reassignment as a share of before (orange under 90%); SPLIT drops the reads it calls contamination, so it cleans by keeping about half of them. Per sample: the small figure under each change is the reads kept; point at a cell for the values before and after. Click a cell to open that sample and method in the dot plot below. “…” = not run. Data as of ${u}.`,
+    p2: "Dot plot: clusters × marker genes, before and after", p2q: "In each cluster, do other types' markers shrink, and do the cluster's own markers stay?",
+    dpSample: "Sample", all: "All samples pooled", dpMethod: "Method", dpMode: "Show", modes: { cmp: "Before vs after", after: "After only", delta: "Change" },
+    dpRows: "Rows", rowsOpt: { clu: "Each cluster", lab: "Pooled by label" },
+    tray: "Marker groups", sec: { markers: "Cell-type markers", states: "Tumour states" }, defaults: "Defaults", clear: "Clear",
+    noGenes: "No marker group chosen.", noRows: (m, s) => `${m} was not run on ${s}.`,
+    leg: { cmp: "ring = before, dot = after (no ring where the size stayed)", size: "size: % of cells with a read", col: "colour: mean expression, scaled per gene", lo: "low", hi: "high",
+      fewer: "fewer cells with the gene", more: "more cells", dsize: "size: change, points of % cells", own: "tinted: the row type's own markers" },
+    pct: "cells with a read", mean: "mean log(CP10k+1)", markerOf: g => `marker of ${g}`, ownTag: "own marker", inS: n => `${n} ${n === 1 ? "sample" : "samples"}`,
+    p2n: (u) => `Rows: each sample's clusters from the labmate's pipeline with his settings (ComSeg: our clusters and labels; R40: his clusters and labels); before and after are the same cells in the same clusters. “All samples pooled” and “Pooled by label” merge the clusters of one label, weighted by their cells, over the samples where the method ran (7 for cellAdmix), and the values before use the same samples. Columns: the labmate's annotation_markers.csv (choose groups below); tinted blocks are the row type's own markers (for tumour also the glial markers and the tumour states). Expression: total reads per cell normalised to 10,000, then log(x + 1). Dot size: % of the row's cells with at least one read of the gene, not drawn under 2%. Before vs after: the ring is the size before, the dot the size after: a dot smaller than its ring means fewer cells have the gene now, a dot spilling over its ring means more; no ring where the size barely changed. Change: after minus before, in points of % cells; blue = fewer, red = more, not drawn under 0.5. A clean reassignment shrinks other types' markers and leaves the row's own markers; SPLIT drops about half of the reads, so all its dots shrink, its own markers too. Faint rows: fewer than 20 cells. Data as of ${u}.`,
+    notesH: "Notes",
+    notes: [
+      "Numbers: <sample>/reassign/eval.json from segbench evaluate; each method's result is <sample>/reassign/runs/<segmentation>/<method>/counts.h5ad; this page is built by viewer/build_reassign.sh.",
+      "Known gaps, left as they were: the last 3 FOVs of GBM019 ComSeg for MisTIC (MisTIC error) and FOV Position150 of GBM003 R40 for FastReseg (FastReseg error); two R40 FOVs have no typed cells (GBM003 Position164, GBM019 Position175), so there is nothing to reassign there.",
+      "Part 1 counts a few genes per lineage; the dot plot uses the labmate's whole marker table, so the genes are not the same.",
+      "SPLIT keeps only the genes it shares with its reference atlas (Core GBmap): 2,608 of the panel's 2,662. MOG is not among them, so MOG is 0 after SPLIT. The markers of B cells, plasma cells, mast cells and DCs (e.g. CD79A, MS4A1, IGHG2, IGHA1, CPA3, TPSAB1, CD1A) are left in fewer than 5% of the cells that had them, in all 10 samples on both segmentations, and our T, plasma and mast clusters lose much of their own markers too (GBM002 ComSeg T cells: cells with a TRAC read 60% → 9%; MisTIC 64%). On GBM002 and GBM003 it also nearly empties VCAN, STMN2, PDGFRA, SOX10 and others; why is not checked yet."
+    ]
+  },
+  zh: {
+    doc: "GBM 读数重分配结果",
+    title: "GBM 读数重分配：5 种方法重分配前后",
+    lede: "分割之后，用 5 种方法把读数在细胞之间重新分配：FastReseg、cellAdmix、ResolVI、MisTIC、SPLIT（SPLIT 和 MisTIC 还会丢掉一部分读数）。每种方法都在两种分割结果上跑：我们的 ComSeg，和师兄原来的 ClusterMap 结果（R40）。细胞、标签和聚类都不变，所以每个细胞类型、每个聚类都可以直接比较重分配前后。10 个样本：8 个肿瘤，2 个正常（GBM010、GBM016）。",
+    base: "分割结果", bases: { comseg: "ComSeg", r40: "原始 R40" },
+    p1: "其他细胞类型 marker 的读数比例", p1q: "每一大类细胞的读数里，来自其他细胞类型 marker 的比例降了多少？",
+    view: "显示", views: { sum: "各样本汇总", sample: "逐个样本" }, fam: "大类",
+    famName: { tumour: "肿瘤", glia: "正常胶质", myeloid: "髓系", vascular: "血管", oligo: "少突", neuron: "神经元", immune: "淋巴 / 其他免疫", mixed: "混合", low: "低质量 / 未定" },
+    linName: { glial: "胶质 / 肿瘤", myeloid: "髓系", vascular: "血管", oligo: "少突", neuron: "神经元" },
+    cols: { method: "方法", n: "有结果的样本", kept: "保留 reads" },
+    none: "不重分配（基线，%）", noneShort: "不重分配", samples: "个样本", kept: "保留 reads", before: "之前", after: "之后",
+    notRun: "没有跑", cells: "个细胞", clusters: "个聚类", normal: "正常",
+    p1n: (u, lin) => `指标：某一大类细胞的全部读数里，来自其他谱系 marker 基因的比例（${lin}）。汇总表：每格是重分配后这个比例的变化（百分点，负数 = 更干净，绿色），小字是变干净的样本数 / 有结果的样本数；基线行是不重分配时的平均比例。FastReseg、ResolVI、MisTIC、SPLIT 跑了全部 10 个样本；cellAdmix 只跑了 7 个——GBM009、GBM019、GBM024 没跑，因为它占了 85–90% 的计算量，而在其他样本上变化很小——所以它那一行只是这 7 个样本的平均。肿瘤一列只来自肿瘤样本，正常胶质一列只来自两个正常样本。保留 reads：重分配后这一大类细胞的读数占原来的比例（低于 90% 标橙）；SPLIT 会去掉它判为混杂的读数，所以变干净的同时只剩一半左右。逐个样本：每个变化下面的小字是保留 reads，鼠标指到格子上可以看前后的数值。点表格里的格子，下面的 dotplot 就切到这个样本和方法。“…” = 没有跑。数据更新于 ${u}。`,
+    p2: "Dotplot：聚类 × 标记基因，重分配前后", p2q: "每个聚类里，其他类型的 marker 变少了吗？自己的 marker 有没有被一起拿走？",
+    dpSample: "样本", all: "全部样本合并", dpMethod: "方法", dpMode: "显示", modes: { cmp: "前后对比", after: "只看重分配后", delta: "变化" },
+    dpRows: "行", rowsOpt: { clu: "每个聚类", lab: "按标签合并" },
+    tray: "标记基因组", sec: { markers: "细胞类型 marker", states: "肿瘤状态" }, defaults: "默认", clear: "清空",
+    noGenes: "没有选标记基因组。", noRows: (m, s) => `${s} 没有跑 ${m}。`,
+    leg: { cmp: "圆圈 = 重分配前，实心点 = 重分配后（大小没变就不画圆圈）", size: "点大小：有读数的细胞比例", col: "颜色：平均表达，每个基因按图中最大值缩放", lo: "低", hi: "高",
+      fewer: "有这个基因的细胞变少", more: "变多", dsize: "点大小：变化（细胞比例的百分点）", own: "浅色底 = 这一行细胞类型自己的 marker" },
+    pct: "有读数的细胞", mean: "平均 log(CP10k+1)", markerOf: g => `${g} 的 marker`, ownTag: "自己的 marker", inS: n => `${n} 个样本`,
+    p2n: (u) => `行：每个样本的聚类来自师兄的流程（按他的参数）：ComSeg 用我们的聚类和标签，R40 用他的聚类和标签；重分配前后是同一批细胞、同样的聚类。“全部样本合并”和“按标签合并”把同一个标签的聚类按细胞数加权合并，只用跑了这个方法的样本（cellAdmix 是 7 个），重分配前的数值也用同样这些样本。列：师兄的 annotation_markers.csv，可以在下面选标记基因组；浅色底是这一行细胞类型自己的 marker（肿瘤算上胶质 marker 和肿瘤状态）。表达：每个细胞的总读数归一到 10,000 再取 log(x + 1)。点大小：这一行的细胞里至少有一条这个基因读数的比例，低于 2% 不画。前后对比：圆圈是重分配前的大小，实心点是重分配后的大小：点比圆圈小 = 有这个基因的细胞变少了，点比圆圈大 = 变多了；大小几乎没变的地方不画圆圈。变化：重分配后减重分配前（细胞比例的百分点），蓝 = 变少，红 = 变多，小于 0.5 不画。干净的重分配应该让其他类型的 marker 变小，而自己的 marker 基本不变；SPLIT 去掉了大约一半的读数，所以它的点普遍变小，自己的 marker 也一样。少于 20 个细胞的行颜色变淡。数据更新于 ${u}。`,
+    notesH: "说明",
+    notes: [
+      "数据：<样本>/reassign/eval.json（segbench evaluate）；每个方法的结果在 <样本>/reassign/runs/<分割>/<方法>/counts.h5ad；这个页面由 viewer/build_reassign.sh 生成。",
+      "已知缺口，保持原样、没有重分配：GBM019 ComSeg 最后 3 个视野的 MisTIC（MisTIC 报错）；GBM003 R40 视野 Position150 的 FastReseg（FastReseg 报错）；R40 里 GBM003 Position164、GBM019 Position175 两个视野没有已注释的细胞，本来就没有可分配的。",
+      "第 1 部分每个谱系只数几个代表基因；dotplot 用的是师兄完整的 marker 表，两者的基因不完全一样。",
+      "SPLIT 只保留和它的参考图谱（Core GBmap）共有的基因：面板 2,662 个基因里留下 2,608 个，MOG 不在其中，所以 SPLIT 之后 MOG 全部为 0。B 细胞、浆细胞、肥大细胞和 DC 的 marker（如 CD79A、MS4A1、IGHG2、IGHA1、CPA3、TPSAB1、CD1A）在两种分割结果的全部 10 个样本里，有读数的细胞都剩不到原来的 5%；我们标出的 T 细胞、浆细胞、肥大细胞聚类自己的 marker 也被去掉一大截（GBM002 ComSeg 的 T 细胞，有 TRAC 读数的细胞 60% → 9%，MisTIC 是 64%）。在 GBM002、GBM003 上它还把 VCAN、STMN2、PDGFRA、SOX10 等几乎清零，原因还没查。"
+    ]
+  }
+};
+
+const NORMAL = new Set(["GBM010", "GBM016"]);
+const METHODS = ["fastreseg", "celladmix", "resolvi", "mistic", "split"];
+const MNAME = { fastreseg: "FastReseg", celladmix: "cellAdmix", resolvi: "ResolVI", mistic: "MisTIC", split: "SPLIT" };
+const RS_FAMS = ["tumour", "glia", "myeloid", "vascular", "oligo", "neuron"];
+const FAM_ORDER = ["tumour", "glia", "oligo", "myeloid", "vascular", "neuron", "immune", "mixed", "low"];
+const FAM_COL = { tumour: "#2a78d6", glia: "#0f8a8a", oligo: "#eda100", myeloid: "#eb6834", vascular: "#1baf7a", neuron: "#5b67cf", immune: "#e87ba4", mixed: "#a58ad9", low: "#c3c2b7" };
+const LAB_ORDER = ["Malig.cand", "AC_like", "OPC_like", "NPC_like", "ECM_like", "Astrocytes", "OPC", "OLG", "OLG_like", "TAM", "Microglia", "Vascular", "Neuron", "T", "Plasma", "Mast",
+  "TAM_Glial-mixed", "TAM_ECM-mixed", "MG_OLG-mixed", "Glial-mixed", "Malig.cand.low", "unresolved"];
+// the marker groups (by lineage) that count as a row type's own markers
+const OWN_LIN = { tumour: ["tumour", "glia"], glia: ["glia", "tumour"], oligo: ["oligo"], myeloid: ["myeloid"], vascular: ["vascular"], neuron: ["neuron"], immune: ["immune"] };
+const LIN_ORDER = ["tumour", "glia", "oligo", "myeloid", "vascular", "neuron", "immune"];
+const CW = 17, RH = 18, GG = 9, DMAX = 20;
+
+let lang = "en";
+try { const l = localStorage.getItem("gbmreview-lang"); if (l === "zh" || l === "en") lang = l; } catch (e) {}
+const L = () => TXT[lang];
+const state = { base: "comseg", rsView: "sum", rsFam: "myeloid", dpS: "__all", dpM: "mistic", dpMode: "cmp", dpRows: "clu", sel: null };
+let RV = null, RAMP = null;
+const tip = document.getElementById("tip");
+
+// ---------------------------------------------------------------- helpers
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function resolveVars(html) { const cs = getComputedStyle(document.documentElement), memo = {};
+  return html.replace(/var\((--[a-z0-9-]+)\)/g, (m, n) => (memo[n] = memo[n] || cs.getPropertyValue(n).trim())); }
+function hexRgb(h) { h = h.replace("#", ""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function ramp(v) { v = Math.max(0, Math.min(1, v)); const [a, b, t] = v < 0.5 ? [RAMP[0], RAMP[1], v * 2] : [RAMP[1], RAMP[2], (v - 0.5) * 2];
+  return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",")})`; }
+const signed = (d, k) => { const h = 0.5 * Math.pow(10, -k); return `${d >= h ? "+" : d <= -h ? "−" : ""}${Math.abs(d).toFixed(k)}`; };
+function textW(s, px) { return s.length * px * 0.6 + 4; }
+const dotR = p => (p < 2 ? 0 : 0.6 + 5.4 * Math.sqrt(Math.min(100, p) / 100));
+const dR = d => { const a = Math.abs(d); return a < 0.5 ? 0 : 0.6 + 5.4 * Math.sqrt(Math.min(a, DMAX) / DMAX); };
+function showTip(e, html) { tip.innerHTML = html; tip.hidden = false; const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14; if (x + w > window.innerWidth - 8) x = e.clientX - w - 14; if (y + h > window.innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px"; }
+function hideTip() { tip.hidden = true; }
+function segButtons(el, items, current, onPick) {
+  el.innerHTML = "";
+  for (const [key, html] of items) { const b = document.createElement("button"); b.type = "button"; b.innerHTML = html;
+    b.setAttribute("aria-pressed", String(key === current)); b.addEventListener("click", () => onPick(key)); el.appendChild(b); }
+}
+function getJSON(id, url) {
+  const emb = document.getElementById(id);
+  if (emb) return Promise.resolve().then(() => JSON.parse(emb.textContent));
+  return fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+const famName = f => L().famName[f] || f;
+const famOfLabel = l => (RV.labels && RV.labels[l]) || "low";
+const labIdx = l => { const k = LAB_ORDER.indexOf(l); return k < 0 ? 900 : k; };
+const mName = m => (m === "none" ? L().noneShort : MNAME[m] || m);
+
+// ---------------------------------------------------------------- 1. other-type marker share per family (as in the meeting page)
+function rsTd(d, sub, subWarn, tipHtml, attrs) {
+  const dir = d < -0.0049 ? "dn" : d > 0.0049 ? "up" : "", a = Math.min(1, Math.abs(d) / 1.2);
+  const bg = dir ? ` style="background:color-mix(in srgb, var(${dir === "dn" ? "--good" : "--warn"}) ${Math.round(5 + 25 * a)}%, transparent)"` : "";
+  return `<td class="${dir}${Math.abs(d) >= 0.3 ? " strong" : ""}"${bg} data-tip="${esc(tipHtml)}"${attrs}>${signed(d, 2)}<span class="own${subWarn ? " wk" : ""}">${sub}</span></td>`;
+}
+function renderRS() {
+  const t = L(), host = document.getElementById("rsTable"), note = document.getElementById("rsNote");
+  const famSeg = document.getElementById("famSeg"), famLab = document.getElementById("t-fam");
+  segButtons(document.getElementById("viewSeg"), Object.entries(t.views).map(([k, v]) => [k, esc(v)]), state.rsView, k => { state.rsView = k; renderRS(); });
+  const rows = RV.samples.filter(x => x.b[state.base] && x.b[state.base].fam.none).map(x => ({ s: x.s, F: x.b[state.base].fam }));
+  const fams = RS_FAMS.filter(f => rows.some(r => r.F.none[f]));
+  const pair = (F, m, f) => { const a = F.none[f], b = F[m] && F[m][f]; return a && b && a.r > 0 ? { d: b.o - a.o, k: b.r / a.r, o0: a.o, o1: b.o, c1: b.c } : null; };
+  famSeg.hidden = famLab.hidden = state.rsView !== "sample";
+  let h;
+  if (state.rsView === "sum") {
+    h = `<table class="ov rs"><thead><tr><th>${esc(t.cols.method)}</th><th>${esc(t.cols.n)}</th>${fams.map(f => `<th>${esc(famName(f))}</th>`).join("")}<th>${esc(t.cols.kept)}</th></tr></thead><tbody>`;
+    h += `<tr class="rs-base"><td>${esc(t.none)}</td><td>${rows.length}</td>${fams.map(f => { const v = rows.filter(r => r.F.none[f]).map(r => r.F.none[f].o);
+      return `<td>${v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(2) + "%" : "–"}<span class="own">${v.length} ${esc(t.samples)}</span></td>`; }).join("")}<td>100%</td></tr>`;
+    for (const m of METHODS) {
+      const kept = [];
+      h += `<tr><td data-m="${m}" data-s="__all">${MNAME[m]}</td><td>${rows.filter(r => r.F[m]).length}</td>`;
+      for (const f of fams) {
+        const ps = rows.map(r => ({ s: r.s, p: pair(r.F, m, f) })).filter(x => x.p);
+        if (!ps.length) { h += `<td class="m" title="${esc(t.notRun)}">…</td>`; continue; }
+        const md = ps.reduce((a, x) => a + x.p.d, 0) / ps.length; kept.push(ps.reduce((a, x) => a + x.p.k, 0) / ps.length);
+        const tp = `<b>${MNAME[m]}</b> · ${esc(famName(f))}` + ps.map(x => `<div>${x.s}: ${x.p.o0.toFixed(2)}% → ${x.p.o1.toFixed(2)}% (${signed(x.p.d, 2)}) <span class="m">${esc(t.kept)} ${(100 * x.p.k).toFixed(1)}%</span></div>`).join("");
+        h += rsTd(md, `${ps.filter(x => x.p.d < 0).length}/${ps.length}`, false, tp, ` data-m="${m}" data-s="__all"`);
+      }
+      if (!kept.length) h += `<td class="m">…</td>`;
+      else { const lo = 100 * Math.min(...kept), hi = 100 * Math.max(...kept);
+        h += `<td class="${lo < 90 ? "warnk" : ""}">${hi - lo < 1 ? `${lo.toFixed(0)}%` : `${lo.toFixed(0)}–${hi.toFixed(0)}%`}</td>`; }
+      h += "</tr>";
+    }
+  } else {
+    if (!fams.includes(state.rsFam)) state.rsFam = fams.includes("myeloid") ? "myeloid" : fams[0];
+    segButtons(famSeg, fams.map(f => [f, esc(famName(f))]), state.rsFam, k => { state.rsFam = k; renderRS(); });
+    const f = state.rsFam, ss = rows.filter(r => r.F.none[f]);
+    h = `<table class="ov rs"><thead><tr><th>${esc(t.cols.method)}</th>${ss.map(r => `<th>${r.s}${NORMAL.has(r.s) ? ` <span class="lab">${esc(t.normal)}</span>` : ""}</th>`).join("")}</tr></thead><tbody>`;
+    h += `<tr class="rs-base"><td>${esc(t.none)}</td>${ss.map(r => `<td>${r.F.none[f].o.toFixed(2)}%<span class="own">${fmt(r.F.none[f].c)} ${esc(t.cells)}</span></td>`).join("")}</tr>`;
+    for (const m of METHODS) {
+      h += `<tr><td data-m="${m}">${MNAME[m]}</td>`;
+      for (const r of ss) {
+        const p = pair(r.F, m, f);
+        if (!p) { h += `<td class="m" title="${esc(t.notRun)}">…</td>`; continue; }
+        const tp = `<b>${MNAME[m]}</b> · ${r.s} · ${esc(famName(f))}<div>${esc(t.before)} ${p.o0.toFixed(2)}% → ${esc(t.after)} ${p.o1.toFixed(2)}% (${signed(p.d, 2)})</div><div class="m">${esc(t.kept)} ${(100 * p.k).toFixed(1)}% · ${fmt(p.c1)} ${esc(t.cells)}</div>`;
+        h += rsTd(p.d, `${esc(t.kept)} ${(100 * p.k).toFixed(0)}%`, p.k < 0.9, tp, ` data-m="${m}" data-s="${r.s}"`);
+      }
+      h += "</tr>";
+    }
+  }
+  host.innerHTML = h + "</tbody></table>";
+  host.onpointermove = e => { const td = e.target.closest("[data-tip]"); if (td) showTip(e, td.dataset.tip); else hideTip(); };
+  host.onpointerleave = hideTip;
+  host.onclick = e => { const td = e.target.closest("td[data-m]"); if (!td) return;
+    state.dpM = td.dataset.m; if (td.dataset.s) state.dpS = td.dataset.s; hideTip(); renderDot();
+    document.getElementById("p2").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const lin = Object.entries(RV.lineages || {}).map(([k, gs]) => `${t.linName[k] || k}: ${gs.join(" ")}`).join(lang === "zh" ? "；" : "; ");
+  note.textContent = t.p1n(RV.updated, lin);
+}
+
+// ---------------------------------------------------------------- 2. dot plot: clusters x the labmate's marker table, before / after
+function defaultSel() { return new Set(RV.groups.filter(g => g.sec === "markers").map(g => g.id)); }
+function sortRows(rows) {
+  return rows.sort((a, b) => FAM_ORDER.indexOf(a.fam) - FAM_ORDER.indexOf(b.fam) || labIdx(a.label) - labIdx(b.label) || a.label.localeCompare(b.label) || b.n - a.n);
+}
+// rows of the plot: one per cluster of one sample, or one per label pooled over the samples where method m ran
+// (weighted by the base cluster sizes; the values before use the same samples)
+function buildRows(m) {
+  const base = state.base, G = RV.genes.length, pooled = state.dpS === "__all" || state.dpRows === "lab";
+  const use = RV.samples.filter(x => (state.dpS === "__all" || x.s === state.dpS) && x.b[base] && x.b[base].cs.none && (m === "none" || x.b[base].cs[m]));
+  if (!pooled) {
+    const x = use[0]; if (!x) return [];
+    const B = x.b[base], A = B.cs[m] || B.cs.none;
+    return sortRows(B.ids.map((id, i) => ({ label: B.lab[i] || "?", fam: famOfLabel(B.lab[i]), cid: id, n: B.n[i], nc: 1, ss: [x.s],
+      bm: B.cs.none.m[i], bp: B.cs.none.p[i], am: A.m[i], ap: A.p[i] })));
+  }
+  const acc = new Map();
+  for (const x of use) {
+    const B = x.b[base], A = B.cs[m] || B.cs.none;
+    B.ids.forEach((id, i) => {
+      const l = B.lab[i] || "?", w = B.n[i]; if (!w) return;
+      let e = acc.get(l);
+      if (!e) { e = { label: l, fam: famOfLabel(l), n: 0, nc: 0, ss: new Set(), bm: new Float64Array(G), bp: new Float64Array(G), am: new Float64Array(G), ap: new Float64Array(G) }; acc.set(l, e); }
+      e.n += w; e.nc += 1; e.ss.add(x.s);
+      const b0 = B.cs.none.m[i], b1 = B.cs.none.p[i], a0 = A.m[i], a1 = A.p[i];
+      for (let j = 0; j < G; j++) { e.bm[j] += w * b0[j]; e.bp[j] += w * b1[j]; e.am[j] += w * a0[j]; e.ap[j] += w * a1[j]; }
+    });
+  }
+  return sortRows([...acc.values()].map(e => { const f = v => Array.from(v, z => z / e.n);
+    return { label: e.label, fam: e.fam, n: e.n, nc: e.nc, ss: [...e.ss], bm: f(e.bm), bp: f(e.bp), am: f(e.am), ap: f(e.ap) }; }));
+}
+// columns: the chosen marker groups; tumour states first, then the cell-type markers in the order of the row families
+function dpCols() {
+  const gs = RV.groups.filter(g => state.sel.has(g.id)).sort((a, b) => (a.sec === "states" ? 0 : 1) - (b.sec === "states" ? 0 : 1)
+    || LIN_ORDER.indexOf(a.lin) - LIN_ORDER.indexOf(b.lin) || RV.groups.indexOf(a) - RV.groups.indexOf(b));
+  const cols = [], spans = []; let x = 0;
+  for (const g of gs) { const x0 = x;
+    for (const gene of g.genes) { const gi = RV.gi[gene]; if (gi === undefined) continue; cols.push({ gene, gi, g, x: x + CW / 2 }); x += CW; }
+    if (x > x0) spans.push({ g, x0, x1: x }); x += GG; }
+  return { cols, spans, plotW: Math.max(0, x - GG) };
+}
+function dpLegend(mode) {
+  const t = L(), own = `<span class="it"><span class="sw" style="background:color-mix(in srgb, var(--ink2) 13%, transparent)"></span>${esc(t.leg.own)}</span>`;
+  const disc = (r, fill) => `<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="${r.toFixed(2)}" fill="${fill}"></circle></svg>`;
+  if (mode === "delta") return `<span class="it">${disc(5, "var(--zneg)")}${esc(t.leg.fewer)}</span><span class="it">${disc(5, "var(--zpos)")}${esc(t.leg.more)}</span>`
+    + `<span class="it">${esc(t.leg.dsize)}</span>${[1, 5, 20].map(d => `<span class="it">${disc(dR(d), "var(--ink2)")}${d}</span>`).join("")}${own}`;
+  const cmp = mode === "cmp" ? `<span class="it"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.8" fill="var(--seq1)"></circle><circle cx="8" cy="8" r="6.6" fill="none" stroke="var(--ink)" stroke-width="0.9"></circle></svg>${esc(t.leg.cmp)}</span>` : "";
+  return `${cmp}<span class="it">${esc(t.leg.size)}</span>${[10, 50, 100].map(p => `<span class="it">${disc(dotR(p), "var(--ink2)")}${p}%</span>`).join("")}`
+    + `<span class="it">${esc(t.leg.col)} <span class="m">${esc(t.leg.lo)}</span><span class="sbar"></span><span class="m">${esc(t.leg.hi)}</span></span>${own}`;
+}
+function renderTray() {
+  const t = L(), tray = document.getElementById("dpTray");
+  tray.innerHTML = `<div class="row-ctl"><span class="lab">${esc(t.tray)}</span><button class="small-btn" type="button" data-a="def">${esc(t.defaults)}</button><button class="small-btn" type="button" data-a="clr">${esc(t.clear)}</button></div>`;
+  for (const sec of ["markers", "states"]) {
+    const gs = RV.groups.filter(g => g.sec === sec); if (!gs.length) continue;
+    const row = document.createElement("div"); row.className = "tray-sec"; row.innerHTML = `<span class="lab">${esc(t.sec[sec])}</span>`;
+    const chips = document.createElement("div"); chips.className = "chips";
+    for (const g of gs) { const b = document.createElement("button"); b.type = "button"; b.title = g.genes.join(" ");
+      b.setAttribute("aria-pressed", String(state.sel.has(g.id)));
+      b.innerHTML = `<span class="dot" style="background:${FAM_COL[g.lin] || "#9aa3a8"}"></span>${esc(g.label)}<span class="n">${g.genes.length}</span>`;
+      b.addEventListener("click", () => { if (state.sel.has(g.id)) state.sel.delete(g.id); else state.sel.add(g.id); renderDot(); });
+      chips.appendChild(b); }
+    row.appendChild(chips); tray.appendChild(row);
+  }
+  tray.querySelector('[data-a="def"]').addEventListener("click", () => { state.sel = defaultSel(); renderDot(); });
+  tray.querySelector('[data-a="clr"]').addEventListener("click", () => { state.sel = new Set(); renderDot(); });
+}
+function renderDot() {
+  const t = L(), host = document.getElementById("dpPlot"), leg = document.getElementById("dpLeg");
+  hideTip();
+  segButtons(document.getElementById("dpSampleSeg"), [["__all", esc(t.all)], ...RV.samples.map(x => [x.s, `${x.s}${NORMAL.has(x.s) ? `<span class="tag">${esc(t.normal)}</span>` : ""}`])],
+    state.dpS, k => { state.dpS = k; renderDot(); });
+  segButtons(document.getElementById("dpMethodSeg"), [["none", esc(t.noneShort)], ...METHODS.map(m => [m, MNAME[m]])], state.dpM, k => { state.dpM = k; renderDot(); });
+  segButtons(document.getElementById("dpModeSeg"), Object.entries(t.modes).map(([k, v]) => [k, esc(v)]), state.dpMode, k => { state.dpMode = k; renderDot(); });
+  segButtons(document.getElementById("dpRowsSeg"), Object.entries(t.rowsOpt).map(([k, v]) => [k, esc(v)]), state.dpRows, k => { state.dpRows = k; renderDot(); });
+  const m = state.dpM, mode = m === "none" ? "after" : state.dpMode, all = state.dpS === "__all", cluMode = !all && state.dpRows === "clu";
+  document.getElementById("dpModeSeg").hidden = document.getElementById("t-dpMode").hidden = m === "none";
+  document.getElementById("dpRowsSeg").hidden = document.getElementById("t-dpRows").hidden = all;
+  renderTray();
+  document.getElementById("dpNote").textContent = t.p2n(RV.updated);
+  const rows = buildRows(m);
+  if (!rows.length) { host.innerHTML = `<div class="status">${esc(t.noRows(mName(m), state.dpS))}</div>`; leg.innerHTML = ""; return; }
+  const { cols, spans, plotW } = dpCols();
+  if (!cols.length) { host.innerHTML = `<div class="status">${esc(t.noGenes)}</div>`; leg.innerHTML = ""; return; }
+  leg.innerHTML = resolveVars(dpLegend(mode));
+  // colour: mean scaled per gene to its highest row, before and after together (rows of at least 20 cells)
+  const big = rows.filter(r => r.n >= 20), scl = big.length ? big : rows;
+  const gmax = cols.map(c => scl.reduce((mx, r) => Math.max(mx, r.bm[c.gi], r.am[c.gi]), 0));
+  const labW = 270, X0 = labW, tierEnd = [];
+  for (const sp of spans) { const w = textW(sp.g.label, 11), c = (sp.x0 + sp.x1) / 2; sp.l0 = c - w / 2; sp.l1 = c + w / 2;
+    let k = 0; while (tierEnd[k] !== undefined && tierEnd[k] > sp.l0 - 4) k++; tierEnd[k] = sp.l1; sp.tier = k; }
+  const groupH = Math.max(1, tierEnd.length) * 14 + 8, geneH = Math.max(...cols.map(c => textW(c.gene, 10.5))) + 4, top = groupH + geneH;
+  const key = r => (cluMode ? r.label : r.fam), GAPR = 7, rowY = []; let y = top;
+  rows.forEach((r, k) => { if (k > 0 && key(r) !== key(rows[k - 1])) y += GAPR; rowY.push(y); y += RH; });
+  const W = X0 + plotW + 14, H = y + 6;
+  const famSp = []; rows.forEach((r, k) => { const last = famSp[famSp.length - 1];
+    if (last && last.fam === r.fam) last.y1 = rowY[k] + RH; else famSp.push({ fam: r.fam, y0: rowY[k], y1: rowY[k] + RH }); });
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img">`;
+  for (const fs of famSp) { const own = OWN_LIN[fs.fam] || [];
+    for (const sp of spans) if (own.includes(sp.g.lin)) s += `<rect x="${X0 + sp.x0 - 2}" y="${fs.y0 - 2}" width="${sp.x1 - sp.x0 + 4}" height="${fs.y1 - fs.y0 + 4}" rx="3" fill="${FAM_COL[fs.fam]}" fill-opacity="0.11"></rect>`; }
+  s += `<rect class="rband" x="0" y="0" width="${W}" height="${RH}" fill="var(--band)" visibility="hidden"></rect>`;
+  for (const sp of spans) { const c = FAM_COL[sp.g.lin] || "var(--ink2)";
+    s += `<text x="${X0 + (sp.x0 + sp.x1) / 2}" y="${groupH - 10 - sp.tier * 14}" text-anchor="middle" font-size="11" font-weight="600" fill="${c}">${esc(sp.g.label)}</text>`;
+    s += `<line x1="${X0 + sp.x0 + 2}" x2="${X0 + sp.x1 - 2}" y1="${groupH - 4}" y2="${groupH - 4}" stroke="${c}" stroke-width="1.4"></line>`;
+    s += `<rect x="${X0 + sp.x1 + GG / 2 - 0.5}" y="${top}" width="1" height="${H - top - 6}" fill="var(--line)"></rect>`; }
+  for (const c of cols) s += `<text transform="translate(${X0 + c.x + 3.5},${top - 4}) rotate(-90)" font-size="10.5" font-family="IBM Plex Mono, ui-monospace, monospace" fill="var(--ink)">${esc(c.gene)}</text>`;
+  rows.forEach((r, k) => {
+    const cy = rowY[k] + RH / 2, first = k === 0 || key(r) !== key(rows[k - 1]), few = r.n < 20, fc = FAM_COL[r.fam] || FAM_COL.low, op = few ? ' fill-opacity="0.35"' : "";
+    if (first && k > 0) s += `<line x1="0" x2="${W}" y1="${rowY[k] - GAPR / 2}" y2="${rowY[k] - GAPR / 2}" stroke="var(--line)" stroke-width="1"></line>`;
+    if (!cluMode || first) s += `<rect x="3" y="${cy - 5}" width="10" height="10" rx="2" fill="${fc}"></rect><text x="18" y="${cy + 4}" font-size="12" font-weight="600" fill="var(--ink)">${esc(r.label)}</text>`;
+    if (cluMode) s += `<text x="160" y="${cy + 4}" font-size="11" font-family="IBM Plex Mono, ui-monospace, monospace" fill="var(--muted)">c${esc(r.cid)}</text>`;
+    else s += `<text x="196" y="${cy + 4}" font-size="11" text-anchor="end" fill="var(--muted)">${esc(t.inS(r.ss.length))}</text>`;
+    s += `<text x="${labW - 8}" y="${cy + 4}" font-size="11" text-anchor="end" fill="${few ? "var(--muted)" : "var(--ink2)"}" style="font-variant-numeric:tabular-nums">${fmt(r.n)}</text>`;
+    cols.forEach((c, j) => {
+      const pb = r.bp[c.gi], pa = r.ap[c.gi], cx = X0 + c.x;
+      if (mode === "delta") { const d = pa - pb, rr = dR(d);
+        if (rr > 0) s += `<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(2)}" fill="var(${d < 0 ? "--zneg" : "--zpos"})"${op}></circle>`; return; }
+      const col = ramp(gmax[j] > 0 ? r.am[c.gi] / gmax[j] : 0);
+      if (mode === "after") { const rr = dotR(pa); if (rr > 0) s += `<circle cx="${cx}" cy="${cy}" r="${rr.toFixed(2)}" fill="${col}"${op}></circle>`; return; }
+      // before = a thin ring (with a light halo so it shows on a dark dot too), drawn only where the size changed
+      const rb = dotR(pb), ra = dotR(pa);
+      if (ra > 0) s += `<circle cx="${cx}" cy="${cy}" r="${ra.toFixed(2)}" fill="${col}"${op}></circle>`;
+      if (rb > 0 && Math.abs(ra - rb) >= 0.4) s += `<circle cx="${cx}" cy="${cy}" r="${rb.toFixed(2)}" fill="none" stroke="var(--surface)" stroke-width="2.2" stroke-opacity="0.85"></circle>`
+        + `<circle cx="${cx}" cy="${cy}" r="${rb.toFixed(2)}" fill="none" stroke="var(--ink)" stroke-width="0.9"${few ? ' stroke-opacity="0.4"' : ""}></circle>`;
+    });
+  });
+  host.innerHTML = resolveVars(s + "</svg>");
+  const svg = host.querySelector("svg"), rband = svg.querySelector(".rband");
+  svg.addEventListener("pointermove", e => {
+    const b = svg.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top, k = rowY.findIndex(y0 => py >= y0 && py < y0 + RH);
+    if (k < 0) { rband.setAttribute("visibility", "hidden"); hideTip(); return; }
+    const r = rows[k]; rband.setAttribute("y", rowY[k]); rband.setAttribute("visibility", "visible");
+    const head = cluMode
+      ? `<div><b>${esc(mName(m))}</b> · ${esc(state.dpS)} · <span class="g">c${esc(r.cid)}</span> · ${esc(r.label)}</div><div class="m">${fmt(r.n)} ${esc(t.cells)} · ${esc(famName(r.fam))}</div>`
+      : `<div><b>${esc(mName(m))}</b> · ${esc(r.label)} · ${esc(all ? t.all : state.dpS)}</div><div class="m">${fmt(r.n)} ${esc(t.cells)} · ${r.nc} ${esc(t.clusters)} · ${esc(r.ss.join(", "))}</div>`;
+    if (px < X0) { showTip(e, head); return; }
+    const j = cols.findIndex(c => Math.abs(X0 + c.x - px) <= CW / 2); if (j < 0) { hideTip(); return; }
+    const c = cols[j], pb = r.bp[c.gi], pa = r.ap[c.gi], mb = r.bm[c.gi], ma = r.am[c.gi], own = (OWN_LIN[r.fam] || []).includes(c.g.lin);
+    let body = `<div style="margin-top:3px"><span class="g">${esc(c.gene)}</span> <span class="m">(${esc(t.markerOf(c.g.label))}${own ? " · " + esc(t.ownTag) : ""})</span></div>`;
+    if (m === "none") body += `<div>${esc(t.pct)} ${pb.toFixed(1)}% · ${esc(t.mean)} ${mb.toFixed(2)}</div>`;
+    else body += `<div>${esc(t.pct)}: ${pb.toFixed(1)}% → ${pa.toFixed(1)}% (${signed(pa - pb, 1)})</div><div>${esc(t.mean)}: ${mb.toFixed(2)} → ${ma.toFixed(2)}</div>`;
+    showTip(e, head + body);
+  });
+  svg.addEventListener("pointerleave", () => { rband.setAttribute("visibility", "hidden"); hideTip(); });
+}
+
+// ---------------------------------------------------------------- texts, controls
+function renderTexts() {
+  const t = L();
+  for (const [id, k] of [["t-title", "title"], ["t-lede", "lede"], ["t-base", "base"], ["t-p1", "p1"], ["t-p1q", "p1q"], ["t-view", "view"], ["t-fam", "fam"],
+    ["t-p2", "p2"], ["t-p2q", "p2q"], ["t-dpSample", "dpSample"], ["t-dpMethod", "dpMethod"], ["t-dpMode", "dpMode"], ["t-dpRows", "dpRows"]]) document.getElementById(id).textContent = t[k];
+  document.title = t.doc;
+  document.getElementById("langBtn").textContent = lang === "en" ? "中文" : "English";
+  document.documentElement.lang = lang === "en" ? "en" : "zh";
+  document.getElementById("notes").innerHTML = `<h2>${esc(t.notesH)}</h2><ul>${t.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>`;
+  segButtons(document.getElementById("baseSeg"), Object.entries(t.bases).map(([k, v]) => [k, esc(v)]), state.base, k => { if (k !== state.base) { state.base = k; renderAll(); } });
+}
+function renderAll() {
+  RAMP = [hexRgb(css("--seq0")), hexRgb(css("--seq1")), hexRgb(css("--seq2"))];
+  renderTexts(); if (!RV) return; renderRS(); renderDot();
+}
+document.getElementById("langBtn").addEventListener("click", () => { lang = lang === "en" ? "zh" : "en"; try { localStorage.setItem("gbmreview-lang", lang); } catch (e) {} renderAll(); });
+const rerender = () => { if (RV) renderAll(); };
+try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender); } catch (e) {}
+new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+renderAll();
+getJSON("rv-data", "reassign_view.json").then(o => {
+  o.gi = {}; o.genes.forEach((g, i) => { o.gi[g] = i; });
+  RV = o; state.sel = defaultSel(); renderAll();
+}).catch(e => { console.error(e); for (const id of ["rsTable", "dpPlot"]) document.getElementById(id).innerHTML = `<div class="status">${esc(String(e))}</div>`; });
+})();
+</script>
+</body>
+</html>
