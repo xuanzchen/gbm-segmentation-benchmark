@@ -32,6 +32,23 @@ def counts_of(h5ad):
                                                              names=["cg", "gene"])).groupby(level=[0, 1]).sum()
 
 
+def table_of(h5ad):
+    a = ad.read_h5ad(h5ad)
+    return pd.DataFrame(sp.csr_matrix(a.X).toarray(), index=a.obs_names, columns=a.var_names)
+
+
+def sums_by_hand(df, clu, ids, genes):
+    """cells x genes table -> per cluster (ids): cells, reads, reads of each lineage's markers, reads of each gene"""
+    from segbench.families import LINEAGE_MARKERS
+    k = df.index.map(clu)
+
+    def per(s):
+        return s.groupby(k).sum().reindex(ids, fill_value=0).tolist()
+    return {"n": df.groupby(k).size().reindex(ids, fill_value=0).tolist(), "t": per(df.sum(1)),
+            "l": {L: per(df.reindex(columns=gs, fill_value=0).sum(1)) for L, gs in LINEAGE_MARKERS.items()},
+            "g": df.reindex(columns=genes, fill_value=0).groupby(k).sum().reindex(ids, fill_value=0).values.tolist()}
+
+
 class ReassignTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -42,6 +59,23 @@ class ReassignTest(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+
+    def base_clusters(self):
+        """the clusters of the base = one cluster per label; returns cell -> cluster"""
+        cl = self.s.clusters_csv("comseg")
+        cl.parent.mkdir(parents=True, exist_ok=True)
+        lab_cl = {"AC_like": "0", "TAM": "1", "Vascular": "2"}
+        clu = dict(zip(self.cells.cell_global.astype(str), self.cells.label.map(lab_cl)))
+        pd.DataFrame({"cellbarcode": list(clu), "cluster": list(clu.values())}).to_csv(cl, index=False)
+        return clu
+
+    def assertSums(self, got, expect):
+        self.assertEqual(got["n"], expect["n"])
+        np.testing.assert_allclose(got["t"], expect["t"], atol=0.01)
+        self.assertEqual(sorted(got["l"]), sorted(expect["l"]))
+        for L in expect["l"]:
+            np.testing.assert_allclose(got["l"][L], expect["l"][L], atol=0.01)
+        np.testing.assert_allclose(got["g"], expect["g"], atol=0.01)
 
     def test_fastreseg_unchanged(self):
         from segbench.reassign import rcorr
@@ -91,11 +125,7 @@ class ReassignTest(unittest.TestCase):
         self.assertEqual(c.get(("1", "GFAP"), 0), 0)
         self.assertEqual(c.get(("0", "GFAP"), 0), b.get(("0", "GFAP"), 0) + len(mv))
         # evaluation: the clusters of the base = one cluster per label
-        cl = self.s.clusters_csv("comseg")
-        cl.parent.mkdir(parents=True)
-        lab_cl = {"AC_like": "0", "TAM": "1", "Vascular": "2"}
-        pd.DataFrame({"cellbarcode": self.cells.cell_global.astype(str), "cluster": self.cells.label.map(lab_cl)}).to_csv(
-            cl, index=False)
+        clu = self.base_clusters()
         evaluate(self.s)
         e = json.loads(self.s.reassign_eval.read_text())
         B = e["bases"]["comseg"]
@@ -114,6 +144,37 @@ class ReassignTest(unittest.TestCase):
         g = np.asarray(x[:, list(a.var_names).index("GFAP")].todense()).ravel()
         expect = np.round(np.log1p(g * 1e4 / np.maximum(tot, 1e-9))[tam].mean(), 3)
         self.assertAlmostEqual(B["cluster_stats"]["mistic"]["mean"][1][j], float(expect), places=3)
+        # read sums per cluster (pool.json); MisTIC returns every cell, so there are no separate sums before
+        P = json.loads(self.s.reassign_pool.read_text())["bases"]["comseg"]
+        ids = B["clusters"]["ids"]
+        self.assertEqual(sorted(P), ["mistic", "none"])
+        self.assertEqual(sorted(P["mistic"]), ["a"])
+        self.assertSums(P["none"], sums_by_hand(b.unstack(fill_value=0), clu, ids, genes))
+        after = table_of(self.s.reassign_run("comseg", "mistic") / "counts.h5ad")
+        self.assertSums(P["mistic"]["a"], sums_by_hand(after, clu, ids, genes))
+        self.assertEqual(P["mistic"]["a"]["g"][0][j], b.xs("GFAP", level="gene").reindex(["0", "3"]).sum() + len(mv))
+
+    def test_pool_same_cells(self):
+        """A method that returns only some of the cells (resolVI, SPLIT): the sums before are over those cells."""
+        from segbench.reassign.evaluate import evaluate
+        clu = self.base_clusters()
+        base = baseline_counts(self.U).unstack(fill_value=0)
+        kept = base.drop(index="0") * 0.5   # cell 0 (AC_like) not returned, the other cells' counts halved
+        obs = self.cells.set_index(self.cells.cell_global.astype(str)).loc[kept.index, ["label", "family"]]
+        D = self.s.reassign_run("comseg", "split")
+        D.mkdir(parents=True)
+        ad.AnnData(sp.csr_matrix(kept.to_numpy(np.float32)), obs=obs, var=pd.DataFrame(index=kept.columns)).write_h5ad(
+            D / "counts.h5ad")
+        evaluate(self.s)
+        B = json.loads(self.s.reassign_eval.read_text())["bases"]["comseg"]
+        P = json.loads(self.s.reassign_pool.read_text())["bases"]["comseg"]
+        ids, genes = B["clusters"]["ids"], B["genes"]
+        self.assertEqual(ids, ["0", "1", "2"])
+        self.assertSums(P["none"], sums_by_hand(base, clu, ids, genes))
+        self.assertSums(P["split"]["b"], sums_by_hand(base.drop(index="0"), clu, ids, genes))
+        self.assertSums(P["split"]["a"], sums_by_hand(kept, clu, ids, genes))
+        self.assertEqual(P["split"]["a"]["n"], [1, 2, 2])
+        self.assertAlmostEqual(sum(P["split"]["a"]["t"]), sum(P["split"]["b"]["t"]) / 2, places=2)
 
     def test_family_stats(self):
         from segbench.reassign.evaluate import family_stats

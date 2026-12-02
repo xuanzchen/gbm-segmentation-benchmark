@@ -244,7 +244,7 @@ def build_parser():
     q = add("readlevel-parse", cmd_readlevel, "read-level reassignment results (MisTIC) -> counts.h5ad")
     q.add_argument("base", choices=["comseg", "r40"])
     q.add_argument("method")
-    add("evaluate", cmd_evaluate, "before / after numbers of the reassignment methods (reassign/eval.json)")
+    add("evaluate", cmd_evaluate, "before / after numbers of the reassignment methods (reassign/eval.json, pool.json)")
     add("summarize", cmd_summarize, "reassignment summary over samples (summary/reassign_long.csv, reassign.md)",
         sample=False)
     return p

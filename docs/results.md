@@ -58,9 +58,17 @@ Base levels (no reassignment), other-type share in %: ComSeg tumour 0.82, myeloi
 oligodendrocyte 4.77, normal glia 3.37, neuron 7.16; R40 0.87, 5.94, 4.74, 5.67, 4.17, 9.29. Per sample: the
 reassignment page, and `summary/reassign_long.csv` from `segbench summarize`.
 
+Per cluster (`reassign/pool.json`, the lineage and gene views of the page), pooled by label over the samples: MisTIC
+lowers the other-type share in 12 of the 16 cell-type labels on both bases (ComSeg: neurons −2.13 points, astrocytes
+−1.29, microglia −1.06, OLG −0.84, TAM −0.48, vascular −0.40). The exception that stands out is OLG_like, which gets
+dirtier (ComSeg +3.12: 1,751 cells, all from GBM010; R40 +1.41: GBM010 and GBM016). SPLIT's family means hide changes
+of opposite sign within one sample: in GBM005 (ComSeg) the glial marker share of the TAM cluster c5 (7,000 cells)
+rises by 3.19 points, while the other-type share of the TAM cluster c7 (6,307 cells) drops by 2.99.
+
 Open points:
 
-- SPLIT keeps only the genes of its Core GBmap reference (2,608 of the panel; MOG is missing, so its counts become
-  0) and empties the B cell, plasma cell, mast cell and dendritic cell markers in every sample; on GBM002 / GBM003 it
-  also empties VCAN, STMN2, PDGFRA, SOX10 and others. Why was not checked.
+- SPLIT keeps only the genes of its Core GBmap reference (2,608 of the panel): MOG is missing, so no MOG read is left
+  in any sample. Of the B cell, plasma cell, mast cell and dendritic cell markers it keeps under 10% of the reads in
+  6 to 10 of the 10 samples, depending on the gene (XBP1 aside: about 60%), and on GBM002 / GBM003 also of VCAN,
+  STMN2, PDGFRA and SOX10 (0–4% left, against 11–80% in the other samples). Why was not checked.
 - MisTIC is seeded (a rerun gives the same result), but about one block in 15 hangs at random and must be rerun.

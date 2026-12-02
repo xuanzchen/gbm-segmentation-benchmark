@@ -41,7 +41,7 @@ The labmate's results (`<downstream_root>/GBMaltas_mat261118/`): his input of th
 | 16 | resolVI | `reassign_rollout.sh` | `resolvi` (resolvi, GPU) | `reassign/runs/<base>/resolvi/` |
 | 17 | MisTIC | `reassign_rollout.sh` | `mistic` (mistic), `readlevel-parse` | `reassign/runs/<base>/mistic/` |
 | 18 | SPLIT | `reassign_rollout.sh` | `split-input`, `split.sbatch` (R), `split-parse` | `reassign/runs/<base>/split/` |
-| 19 | evaluation | `reassign_rollout.sh` | `evaluate` (scanpy) | `reassign/eval.json` |
+| 19 | evaluation | `reassign_rollout.sh` | `evaluate` (scanpy) | `reassign/eval.json`, `pool.json` |
 | 20 | summary, reassignment page | by hand | `summarize`; `viewer/build_reassign.sh` | `<work>/summary/`, `<work>/viewer/GBM_reassignment.html` |
 
 `segbench marker-labels` (the marker-only labelling rule, a check of the hand labels) and
@@ -63,8 +63,8 @@ The labmate's results (`<downstream_root>/GBMaltas_mat261118/`): his input of th
     metrics/fair_compare.csv
     reassign/units/<base>/       reads/<pos>.parquet, cells.parquet, fovs.txt, summary.json
     reassign/runs/<base>/<method>/   inputs, results, counts.h5ad
-    reassign/eval.json
-  viewer/data/<S>.json, overview.json, reassign.json, reassign_view.json, the two HTML pages
+    reassign/eval.json, pool.json   the numbers of the reassignment page (pool.json: read sums per cluster)
+  viewer/data/<S>.json, overview.json, reassign.json, reassign_view.json, reassign_pool.json, the two HTML pages
   summary/reassign_long.csv, reassign.md
   logs/
 ```

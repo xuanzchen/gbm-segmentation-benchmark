@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "segbench"
-version = "0.1.0"
+version = "0.2.0"
 description = "Cell segmentation and read reassignment benchmark for 3D in situ sequencing of glioblastoma"
 readme = "README.md"
 license = {text = "MIT"}

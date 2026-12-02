@@ -361,6 +361,11 @@ class Sample:
     def reassign_eval(self):
         return self.work / "reassign" / "eval.json"
 
+    @property
+    def reassign_pool(self):
+        """Read sums per base cluster before / after every method (the change views of the reassignment page)."""
+        return self.work / "reassign" / "pool.json"
+
 
 def strip_sample(name, sample):
     """Cell barcode without the ``<S>_`` prefix the labmate's pipeline adds."""

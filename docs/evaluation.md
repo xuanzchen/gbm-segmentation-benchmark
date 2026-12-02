@@ -39,5 +39,26 @@ with >= 1 read of the lineage after thinning, and `kept` = % of cells with >= 10
 
 ## Cluster dot plots
 
-Per cluster of an arm (or of a base, before / after each reassignment method), for the genes of the labmate's
-annotation marker table: mean log(CP10k + 1) and % of cells with a read.
+Per cluster of an arm (or of a base, after each reassignment method), for the genes of the labmate's annotation
+marker table: mean log(CP10k + 1) and % of cells with a read.
+
+## Per-cluster change after reassignment
+
+`evaluate` also writes `reassign/pool.json`: per cluster of the base (its clusters from the labmate's pipeline), the
+cells, all reads, the reads of each lineage's marker genes (the table above) and the reads of each gene of the
+annotation marker table, for the base and after each method. Sums add up, so clusters can be pooled into labels over
+samples before a share is taken. Where a method returns only some of the cells (resolVI: cells with >= 10 genes;
+SPLIT: >= 10 reads), the sums before are also taken over those cells: before and after are always the same cells.
+
+The reassignment page shows them per cluster of a sample, or per label pooled over the samples where the method ran:
+
+- lineage view: each lineage's marker share (its marker reads / all reads of the row's cells), after minus before in
+  percentage points, with the row's own lineage outlined; the other-type share; the reads kept (after / before over
+  all the row's cells);
+- gene view: each marker gene's reads per 10,000 reads of the row, after / before as a fold change; genes with fewer
+  than 5 reads before are not drawn, genes with no read left are marked as emptied;
+- the dot plot after reassignment (mean log(CP10k + 1) and % of cells with a read, from `eval.json`), for reference.
+
+A share stays when a cell gains or loses reads evenly, and drops only when the reads of another type are taken out.
+The % of cells with a read in the dot plot also moves with depth, which some methods change a lot (SPLIT keeps about
+half of the reads).

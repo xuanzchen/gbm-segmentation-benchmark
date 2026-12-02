@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0 (2026-12-02)
+
+- `evaluate` also writes `reassign/pool.json`: per base cluster the read sums (cells, reads, reads of each lineage's
+  marker genes, reads of each marker gene) of the base and after every method; where a method returns only some of
+  the cells (resolVI, SPLIT), also the sums before over those cells.
+- Reassignment page, part 2: the before / after dot plot is replaced by two views of the change, per cluster or per
+  label pooled over samples: the change of each lineage's marker share (percentage points; own lineage outlined,
+  other types, reads kept) and the fold change of each marker gene's reads per 10,000 reads (emptied genes marked).
+  The dot plot after reassignment stays as a third view. `viewer/build_reassign.sh` embeds the read sums.
+
 ## 0.1.0 (2026-12-01)
 
 First version: the research scripts of the GBM comparison (2026-11-16 to 11-28) as one package.

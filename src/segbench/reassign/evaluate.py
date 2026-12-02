@@ -1,4 +1,4 @@
-"""Before / after numbers of the read reassignment methods on one sample (``reassign/eval.json``).
+"""Before / after numbers of the read reassignment methods on one sample (``reassign/eval.json``, ``pool.json``).
 
 For each base (comseg, r40): the base itself ("none": the reads of its stitched, labelled cells) and every method whose
 ``reassign/runs/<base>/<method>/counts.h5ad`` exists, on the same cells, labels and clusters (the base's own clusters
@@ -8,6 +8,11 @@ from the labmate's pipeline with his settings: ComSeg = ours, R40 = his):
   (``families.LINEAGE_MARKERS``) -> other-type marker share = the sum over the lineages that are not the family's own;
 - ``cluster_stats``: per base cluster, for the genes of the labmate's annotation marker table, mean log(CP10k + 1) and
   % of cells with a read (the page's cluster dot plot), per method; ``clusters``: ids, majority label, size.
+
+``pool.json`` holds the read sums behind the page's change views, per base cluster (the ids and genes of ``eval.json``):
+cells, reads, reads of each lineage's marker genes, reads of each gene. Sums add up, so clusters can be pooled into
+labels over samples before taking shares. Per method ``a`` = after; where the method returned only some of the cells
+(resolVI, SPLIT) also ``b`` = the base over those cells, so that before and after are always the same cells.
 """
 import json
 
@@ -92,11 +97,41 @@ def cluster_stats(a, cl, genes):
     return ids, mean, pct
 
 
+def _num(v):
+    v = round(float(v), 2)
+    return int(v) if v.is_integer() else v
+
+
+def cluster_sums(a, cl, ids, genes):
+    """Per cluster (``ids``, in that order): cells, reads, reads of each lineage's marker genes, reads of each gene of
+    ``genes`` (0 where the matrix lacks the gene)."""
+    X = sp.csr_matrix(a.X).astype(np.float64)
+    c = cl.reindex(a.obs_names).astype(str).to_numpy()
+    vi = {g: i for i, g in enumerate(a.var_names)}
+    tot = np.asarray(X.sum(1)).ravel()
+    lin = {L: np.asarray(X[:, [vi[g] for g in gs if g in vi]].sum(1)).ravel() for L, gs in LINEAGE_MARKERS.items()}
+    gidx = [vi.get(g, -1) for g in genes]
+    have = [j for j, i in enumerate(gidx) if i >= 0]
+    full = np.zeros((a.n_obs, len(genes)))
+    if have:
+        full[:, have] = X[:, [gidx[j] for j in have]].toarray()
+    out = {"n": [], "t": [], "l": {L: [] for L in LINEAGE_MARKERS}, "g": []}
+    for k in ids:
+        m = c == k
+        out["n"].append(int(m.sum()))
+        out["t"].append(_num(tot[m].sum()))
+        for L in LINEAGE_MARKERS:
+            out["l"][L].append(_num(lin[L][m].sum()))
+        out["g"].append([_num(v) for v in full[m].sum(0)])
+    return out
+
+
 def evaluate(sample):
     cfg = sample.cfg
     S = sample.name
     mk = pd.read_csv(cfg.marker_table("annotation"))
     out = {"sample": S, "methods": ["none"] + METHODS, "lineages": LINEAGE_MARKERS, "bases": {}}
+    pool = {"sample": S, "lineages": LINEAGE_MARKERS, "bases": {}}
     genes = [g for g in dict.fromkeys(mk.gene)]
     for base in BASES:
         if not (sample.units(base) / "cells.parquet").exists():
@@ -112,6 +147,7 @@ def evaluate(sample):
                                             "n": [int(n_of.get(k, 0)) for k in ids]},
              "families": {"none": family_stats(b0)}, "cluster_stats": {"none": {"mean": mean0, "pct": pct0}},
              "done": ["none"]}
+        P = {"none": cluster_sums(b0, cl, ids, genes_b)}
         for m in METHODS:
             f = sample.reassign_run(base, m) / "counts.h5ad"
             if not f.exists():
@@ -122,13 +158,18 @@ def evaluate(sample):
             _, mm, pp = cluster_stats(a, cl, genes_b)
             B["cluster_stats"][m] = {"mean": mm, "pct": pp}
             B["done"].append(m)
-            print(S, base, m, "cells", a.n_obs, "| other-type marker share per family:",
+            P[m] = {"a": cluster_sums(a, cl, ids, genes_b)}
+            if a.n_obs < b0.n_obs:
+                P[m]["b"] = cluster_sums(b0[b0.obs_names.isin(a.obs_names)], cl, ids, genes_b)
+            print(S, base, m, "cells", a.n_obs, "of", b0.n_obs, "| other-type marker share per family:",
                   {f_: v["other"] for f_, v in B["families"][m].items()}, flush=True)
         print(S, base, "none | other-type marker share per family:",
               {f_: v["other"] for f_, v in B["families"]["none"].items()}, flush=True)
         out["bases"][base] = B
+        pool["bases"][base] = P
     f = sample.reassign_eval
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(out, separators=(",", ":")))
-    print("wrote", f, flush=True)
+    sample.reassign_pool.write_text(json.dumps(pool, separators=(",", ":")))
+    print("wrote", f, "and", sample.reassign_pool.name, flush=True)
     return f

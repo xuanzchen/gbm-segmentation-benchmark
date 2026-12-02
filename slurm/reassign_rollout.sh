@@ -7,7 +7,7 @@
 #   2. per base: FastReseg (input -> blocks of 20 FOVs -> parse), cellAdmix (input -> blocks of 10 FOVs, -c 48 -> parse),
 #      resolVI (GPU), MisTIC (blocks of 20 FOVs -> readlevel-parse after all blocks, afterany), SPLIT (input -> RCTD +
 #      SPLIT -> parse)
-#   3. when no job of the sample is left: py.sbatch evaluate
+#   3. when no job of the sample is left: py.sbatch evaluate (reassign/eval.json, pool.json)
 # Environment: MAXFLIGHT (default 2), SKIP="celladmix ..." (methods not submitted), INFLIGHT="S ..." (samples submitted
 # by an earlier run: only waited for and evaluated). After the last sample: py.sbatch summarize is left to you.
 # Log: $LOG_DIR/rollout.log.
